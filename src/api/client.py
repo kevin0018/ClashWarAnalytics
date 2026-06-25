@@ -11,12 +11,12 @@ class CoCClient:
     def _get(self, endpoint: str):
         """Internal helper method to handle GET requests and errors."""
         url = f"{self.base_url}{endpoint}"
-        
+
         try:
             response = requests.get(url, headers=self.headers, timeout=10)
             response.raise_for_status()
             return response.json()
-            
+
         except requests.exceptions.HTTPError as err:
             if err.response.status_code == 403:
                 print(f"[ERROR 403] Access denied. Your IP might have changed.")
@@ -31,7 +31,6 @@ class CoCClient:
 
     def get_clan_info(self, clan_tag: str):
         """Fetches basic clan information."""
-        # Encode # as %23 for the URL
         encoded_tag = clan_tag.replace("#", "%23")
         return self._get(f"/clans/{encoded_tag}")
 
@@ -39,3 +38,8 @@ class CoCClient:
         """Fetches the current war league group (needed to access rounds)."""
         encoded_tag = clan_tag.replace("#", "%23")
         return self._get(f"/clans/{encoded_tag}/currentwar/leaguegroup")
+
+    def get_league_war(self, war_tag: str):
+        """Fetches the details for a Clan War League war."""
+        encoded_tag = war_tag.replace("#", "%23")
+        return self._get(f"/clanwarleagues/wars/{encoded_tag}")

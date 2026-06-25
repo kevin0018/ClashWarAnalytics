@@ -1,14 +1,13 @@
-# src/notifications.py
 import requests
-import os
+
+from src.config import Config
+
 
 def send_telegram_message(message: str):
-    """
-    Sends a message to the Telegram chat configured in .env
-    """
-    token = os.getenv("TELEGRAM_BOT_TOKEN")
-    chat_id = os.getenv("TELEGRAM_CHAT_ID")
-    
+    """Sends a message to the Telegram chat configured in .env."""
+    token = Config.TELEGRAM_BOT_TOKEN
+    chat_id = Config.TELEGRAM_CHAT_ID
+
     if not token or not chat_id:
         print("[WARN] Telegram not configured. Message omitted.")
         return
@@ -17,11 +16,11 @@ def send_telegram_message(message: str):
     payload = {
         "chat_id": chat_id,
         "text": message,
-        "parse_mode": "HTML" # Allows using bold <b> etc
+        "parse_mode": "HTML",
     }
 
     try:
-        response = requests.post(url, json=payload)
+        response = requests.post(url, json=payload, timeout=10)
         if response.status_code == 200:
             print("[INFO] Telegram notification sent.")
         else:
