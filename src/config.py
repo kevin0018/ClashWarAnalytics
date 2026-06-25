@@ -10,9 +10,7 @@ class Config:
 
     API_TOKEN = os.getenv("COC_API_TOKEN")
     CLAN_TAGS = [tag.strip() for tag in os.getenv("CLAN_TAGS", "").split(",") if tag.strip()]
-    GOOGLE_DRIVE_FILE_ID = os.getenv("GOOGLE_DRIVE_FILE_ID")
     GOOGLE_SPREADSHEET_ID = os.getenv("GOOGLE_SPREADSHEET_ID")
-    EXCEL_FILENAME = os.getenv("EXCEL_FILENAME", "CWL_History.xlsx")
     SERVICE_ACCOUNT_FILE = os.getenv("SERVICE_ACCOUNT_FILE", "service_account.json")
     REPORT_TIMEZONE = os.getenv("REPORT_TIMEZONE", "Europe/Madrid")
     TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")

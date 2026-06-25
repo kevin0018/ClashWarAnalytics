@@ -9,7 +9,6 @@ ClashWarAnalytics is a Python pipeline for Clash of Clans Clan War League analyt
 * One Google Sheets tab per clan/CWL event, for example `MainClan 2026-06-03`.
 * Native Google Sheets updates that only touch the generated CWL tab and leave manual sheets intact.
 * Telegram notifications plus a polling bot with `/cwl` and `/status`.
-* Optional migration script for importing the old `CWL_History.xlsx` into Google Sheets.
 
 ## Setup
 
@@ -43,18 +42,6 @@ Run the pipeline manually:
 python3 main.py
 ```
 
-Import the old XLSX history into the native Google Sheet:
-
-```bash
-python3 scripts/migrate_xlsx_to_sheets.py --xlsx CWL_History.xlsx
-```
-
-If the old XLSX must be downloaded from Drive first, configure `GOOGLE_DRIVE_FILE_ID` and run:
-
-```bash
-python3 scripts/migrate_xlsx_to_sheets.py --download-from-drive
-```
-
 Run the Telegram bot locally:
 
 ```bash
@@ -83,4 +70,3 @@ sudo systemctl status clashwar-bot
 * `src/report/sheets.py`: native Google Sheets writer.
 * `src/report/table.py`: shared report table mapping and sheet name helpers.
 * `bot.py`: Telegram polling bot.
-* `scripts/migrate_xlsx_to_sheets.py`: one-time XLSX history migration.

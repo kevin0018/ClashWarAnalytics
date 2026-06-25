@@ -1,8 +1,6 @@
 pandas
 requests
 python-dotenv
-xlsxwriter
 google-api-python-client
 google-auth-httplib2
 google-auth-oauthlib
-openpyxl
