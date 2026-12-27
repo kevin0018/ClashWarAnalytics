@@ -77,6 +77,8 @@ export function compare(a: Player, b: Player, key: SortKey, descending: boolean)
   const left = a[key]
   const right = b[key]
   if (left == null || right == null) return Number(left == null) - Number(right == null)
+  // Stable sort preserves the API's lineup tie-breaks (attacks, destruction, tag).
+  if (key === 'score' && left === right) return 0
   const order = typeof left === 'string' ? left.localeCompare(String(right), 'es') : left - Number(right)
   return order * (descending ? -1 : 1) || a.name.localeCompare(b.name, 'es') || a.tag.localeCompare(b.tag)
 }
