@@ -77,7 +77,7 @@ button, .brand, .bar, .toolbar, .tools, .picker, .filters, .filters label, .play
 }
 button { justify-content: center; font-weight: 560; min-height: 36px }
 button:disabled, select:disabled { cursor: wait; opacity: .6 }
-button:focus-visible, .filters :focus-visible, .picker:focus-within, .search:focus-within {
+button:focus-visible, .sheet-link:focus-visible, .filters :focus-visible, .picker:focus-within, .search:focus-within {
   outline: 2px solid var(--focus); outline-offset: -2px;
 }
 svg { flex: none; vertical-align: middle }
@@ -87,6 +87,12 @@ main, .bar { width: min(100% - 2 * var(--gutter), 1680px); margin: auto }
 .brand { margin-right: auto; font-size: 19px; letter-spacing: -.06em }
 .brand i { font-style: inherit; font-weight: 500 }
 .brand svg { color: var(--accent) }
+.sheet-link {
+  display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 0 6px;
+  color: var(--accent); font-size: 13px; font-weight: 610; text-decoration: none; white-space: nowrap;
+}
+.sheet-link svg { width: 15px; height: 15px }
+.sheet-link:hover { text-decoration: underline; text-underline-offset: 3px }
 .bar > button { width: 34px; color: var(--text) }
 .bar button:hover, .tools button:hover, .filters button:hover { background-color: var(--hover); color: var(--ink) }
 #info {
@@ -296,6 +302,7 @@ dd { font-weight: 630; margin-top: 2px }
 }
 @media (max-width: 570px) {
   .brand span { display: none }
+  .sheet-link { padding-inline: 3px; gap: 3px; font-size: 12px }
 }
 @media (max-width: 369px) {
   :root { --gutter: 10px; --inset: 8px }

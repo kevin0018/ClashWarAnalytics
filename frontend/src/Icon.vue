@@ -1,7 +1,7 @@
 <script setup lang="ts">
 defineProps<{
   name: 'calendar' | 'reload' | 'info' | 'down' | 'pending' | 'missed' | 'filters' | 'attack' | 'defense' | 'cup' | 'search' | 'team' | 'star' | 'sort'
-    | 'light' | 'dark' | 'system'
+    | 'light' | 'dark' | 'system' | 'external'
 }>()
 </script>
 
@@ -25,6 +25,7 @@ defineProps<{
     <path v-else-if="name === 'star'" fill="currentColor" stroke="none" d="m12 1 3.4 7.1 7.8 1.1-5.7 5.5 1.4 7.8-6.9-3.7-6.9 3.7 1.4-7.8L.8 9.2l7.8-1.1Z"/>
     <path v-else-if="name === 'sort'" d="M12 3v17m-6-6 6 6 6-6"/>
     <g v-else-if="name === 'team'"><circle cx="9" cy="8" r="3.4"/><path d="M2 20v-1a7 5 0 0 1 14 0v1M16 5a3.3 3.3 0 0 1 0 6m2 4q4 1 4 5"/></g>
+    <path v-else-if="name === 'external'" d="M14 4h6v6m0-6L10 14m0-9H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-4"/>
     <g v-else-if="name === 'light'">
       <circle cx="12" cy="12" r="4"/>
       <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>

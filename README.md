@@ -100,6 +100,12 @@ Open [the local dashboard](http://127.0.0.1:8765/). The demo creates a separate 
 * Choose 1–30 places. The suggestion considers members of the most recently archived roster who used at least one attack in the selected period. It ranks total stars divided by used plus missed attacks, excluding pending attacks. For example, 3 stars and one miss across two opportunities score 1.50. Ties favor more attacks used, higher average destruction, then ascending player tag. Fewer eligible players leave open places. Check sample size and current availability before choosing a lineup. Defense is informational.
 * Run `python -m unittest discover -s tests -v` for offline regression tests and `npm run build --prefix frontend` for TypeScript checks and the Vue build.
 
+### Optional link to a public report
+
+To show **Ver Excel**, set `CWL_PUBLIC_SHEET_URL` in the dashboard process environment before starting the server. Use a public Google Sheets URL ending in `/d/e/<publication-id>/pubhtml` or `/d/<spreadsheet-id>/htmlview`, without parameters or fragments. Leave it unset to hide the link. The dashboard never reads `GOOGLE_SPREADSHEET_ID` or the ETL's `.env` file.
+
+The viewer URL is visible to anyone who can access the dashboard. Verify anonymous read access and the file's sharing permissions before enabling it. An HTML view hides editing controls but does not restrict permissions on the underlying file.
+
 ### Future private VPS deployment
 
 The current server binds to 127.0.0.1 only. It has no login and trusts local users. FastAPI serves the built Vue assets and read-only `/api/history` from the same origin. Do not expose the port or a Vite server to the network.

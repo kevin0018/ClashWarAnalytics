@@ -2,6 +2,7 @@
 
 import argparse
 import os
+import re
 import sqlite3
 from pathlib import Path
 from typing import Optional
@@ -19,7 +20,18 @@ from src.insights import summarize
 DIST = Path(__file__).parent / "frontend" / "dist"
 
 
+def public_sheet_url():
+    """Only opt in to a Google Sheets viewer. Never infer visibility from the ETL target."""
+    url = os.getenv("CWL_PUBLIC_SHEET_URL", "").strip()
+    if not url:
+        return None
+    if not re.fullmatch(r"https://docs\.google\.com/spreadsheets/d/(?:[A-Za-z0-9_-]+/htmlview|e/[A-Za-z0-9_-]+/pubhtml)", url):
+        raise ValueError("CWL_PUBLIC_SHEET_URL must be a Google Sheets htmlview or pubhtml URL without parameters.")
+    return url
+
+
 def create_app(database, dist=DIST):
+    sheet_url = public_sheet_url()
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 
@@ -45,7 +57,7 @@ def create_app(database, dist=DIST):
         except sqlite3.Error:
             raise HTTPException(503, "No se pudo leer el histórico.") from None
         if not clans:
-            return {"clans": [], "rounds": [], "players": []}
+            return {"clans": [], "rounds": [], "players": [], "public_sheet_url": sheet_url}
         current = next((item for item in clans if item["tag"] == clan), None) if clan else clans[0]
         if current is None:
             raise HTTPException(404, "Clan desconocido.")
@@ -62,7 +74,7 @@ def create_app(database, dist=DIST):
             raise HTTPException(404, "No hay guerras para este período.")
         return {
             "clans": [{"tag": c["tag"], "name": c["name"]} for c in clans],
-            "seasons": seasons, "events": events,
+            "seasons": seasons, "events": events, "public_sheet_url": sheet_url,
             **summarize(current, wars, size),
         }
 

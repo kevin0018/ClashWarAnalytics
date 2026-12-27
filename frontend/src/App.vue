@@ -151,6 +151,10 @@ onUnmounted(() => {
         </svg>
         <span>ClashWar<i>Analytics</i></span>
       </strong>
+      <a v-if="report?.public_sheet_url" class="sheet-link" :href="report.public_sheet_url"
+        target="_blank" rel="noopener noreferrer" title="Abrir el histórico en Google Sheets">
+        Ver Excel<Icon name="external" />
+      </a>
       <ThemePicker />
       <button title="Actualizar" aria-label="Actualizar" :disabled="loading" @click="load()"><Icon name="reload" /></button>
       <button title="Ayuda" aria-label="Información" popovertarget="info"><Icon name="info" /></button>

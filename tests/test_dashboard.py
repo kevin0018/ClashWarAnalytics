@@ -1,6 +1,8 @@
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
@@ -36,6 +38,30 @@ class DashboardTests(unittest.TestCase):
         response = self.client.get("/api/history")
         self.assertEqual(response.status_code, 503)
         self.assertNotIn(str(self.path), response.text)
+
+    def test_viewer_link_is_separate_from_private_etl_configuration(self):
+        with patch.dict(os.environ, {"GOOGLE_SPREADSHEET_ID": "private", "CWL_PUBLIC_SHEET_URL": ""}):
+            with TestClient(create_app(self.path), base_url="http://127.0.0.1") as client:
+                self.assertIsNone(client.get("/api/history").json()["public_sheet_url"])
+
+        for suffix in ("example-123/htmlview", "e/example_123/pubhtml"):
+            url = "https://docs.google.com/spreadsheets/d/" + suffix
+            with patch.dict(os.environ, {"CWL_PUBLIC_SHEET_URL": url}):
+                with TestClient(create_app(self.path), base_url="http://127.0.0.1") as client:
+                    self.assertEqual(client.get("/api/history").json()["public_sheet_url"], url)
+                    snapshot(self.path, "2026-06-03", "#W1", {"#1": [3]})
+                    self.assertEqual(client.get("/api/history").json()["public_sheet_url"], url)
+
+    def test_viewer_rejects_edit_links_foreign_hosts_and_parameters(self):
+        for url in (
+            "https://docs.google.com/spreadsheets/d/example/edit",
+            "https://example.org/spreadsheets/d/example/htmlview",
+            "https://docs.google.com/spreadsheets/d/example/htmlview?key=private",
+            "https://docs.google.com/spreadsheets/d/example/htmlview#private",
+        ):
+            with self.subTest(url=url), patch.dict(os.environ, {"CWL_PUBLIC_SHEET_URL": url}):
+                with self.assertRaisesRegex(ValueError, "CWL_PUBLIC_SHEET_URL"):
+                    create_app(self.path)
 
     def test_local_read_only(self):
         for headers in ({"Host": "example.org"}, {"Origin": "https://example.org"},

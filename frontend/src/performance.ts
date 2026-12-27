@@ -28,6 +28,7 @@ export interface Player extends Metrics {
   cells: (Cell | null)[]
 }
 export interface Report {
+  public_sheet_url: string | null
   clans: { tag: string; name: string }[]
   seasons: string[]
   events: string[]
