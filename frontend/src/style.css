@@ -1,156 +1,252 @@
 :root {
-  font: 650 15px/1.35 "Nunito Sans Variable", sans-serif;
-  color: #233346;
-  background: #e9edf3;
-  --display: "Lilita One", sans-serif;
-  --line: #dce2e9;
-  --muted: #627288;
-  --ink: #1c2a3c;
+  color-scheme: dark;
+  --page: #101316;
+  --sheet: #171b20;
+  --head: #21262e;
+  --line: #292e36;
+  --ink: #f3f5f8;
+  --secondary: #bcc5d1;
+  --muted: #9da9b9;
+  --gold: #f3bf78;
+  --blue: #a4c6f2;
+  --gain: #87dac0;
+  --loss: #ff9a94;
+  --gutter: clamp(20px, 3vw, 56px);
+  --inset: 17px;
+  background: var(--page);
+  color: var(--ink);
+  font: 460 14px/1.35 "Inter Variable", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.012em;
 }
 * { box-sizing: border-box }
 body, p, h2, dl, dd { margin: 0 }
-header { background: linear-gradient(#293a50, #1a283a); color: white; box-shadow: 0 2px 4px #17263b24 }
-main, .bar { width: min(96%, 1720px); margin: auto }
-.bar, .toolbar, .filters, .picker, button, .player-info, .map { display: flex; align-items: center; gap: 8px }
-.bar { height: 58px }
-.bar > svg { width: 36px; height: 40px }
-.bar strong { margin-right: auto; font: 23px var(--display); text-shadow: 0 2px 1px #0f1724 }
-.bar span { color: #ffd163 }
 button, select, input {
-  font: 800 14px "Nunito Sans Variable", sans-serif; color: inherit;
-  background: white; border: 1px solid #c7d0de; min-height: 36px; border-radius: 8px; padding: 6px 12px;
+  border: none; border-radius: 6px; background: transparent;
+  color: inherit; font: inherit; letter-spacing: inherit; padding: 0;
 }
 button, select { cursor: pointer }
-button { justify-content: center }
-button:hover, select:hover { filter: brightness(.96) }
-button:focus-visible, select:focus-visible, input:focus-visible, .picker:focus-within {
-  outline: 3px solid #4f9cf3; outline-offset: -2px;
+button, .bar, .toolbar, .tools, .picker, .filters, .filters label, .player-info, .map {
+  display: flex; align-items: center; gap: 8px;
 }
-.bar button { background: transparent; padding: 6px; border-color: transparent; color: #e4ecfb }
-.bar button:hover { background: #ffffff19 }
-.bar button svg { width: 25px; height: 25px }
+button { justify-content: center; font-weight: 520; min-height: 36px }
+button:disabled, select:disabled { cursor: wait; opacity: .6 }
+button:focus-visible, .filters :focus-visible, .picker:focus-within {
+  outline: 2px solid var(--blue); outline-offset: -2px;
+}
+svg { flex: none }
+header { background: #1b2027 }
+main, .bar { width: min(100% - 2 * var(--gutter), 1680px); margin: auto }
+.bar { height: 54px }
+.bar strong { margin-right: auto; font-size: 19px; font-weight: 740; letter-spacing: -.04em }
+.bar strong span { font-weight: 420; color: var(--secondary) }
+.bar button { width: 36px; color: var(--secondary) }
+.bar button svg { width: 20px; height: 20px }
+.bar button:hover, .tools button:hover, .filters button:hover { background-color: #343c47; color: var(--ink) }
 #info {
-  position: fixed; inset: 52px max(2%, (100% - 1720px) / 2) auto auto;
-  margin: 0; width: min(365px, 94vw); color: var(--ink); padding: 20px; font-size: 14px;
-  border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 36px #152b4933;
+  position: fixed; inset: 49px max(var(--gutter), (100% - 1680px) / 2) auto auto;
+  margin: 0; width: min(365px, 100% - 2 * var(--gutter)); padding: 20px;
+  max-height: calc(100dvh - 60px); overflow: auto;
+  line-height: 1.5; background: var(--head); color: var(--secondary);
+  border: 0; border-radius: 10px; box-shadow: 0 10px 40px #0007;
 }
-#info h2 { font: 21px var(--display) }
+#info h2 { font-size: 18px; letter-spacing: -.03em }
+#info b, #info h2 { color: var(--ink) }
 #info p { margin-top: 12px }
-.toolbar, .filters { flex-wrap: wrap }
-.toolbar { padding: 18px 0; gap: 10px }
-.picker { position: relative; font: 29px var(--display); margin-right: 8px; color: var(--ink) }
-.picker select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0 }
-.picker svg { flex: none }
-.pending { margin-left: auto; background: #fff3d4; color: #825000; border-color: #e6cc89 }
-.missed { background: #fff0ed; color: #aa382c; border-color: #efc7c3 }
-button[aria-pressed=true], button[aria-expanded=true].filter-toggle { background: var(--ink); color: white; border-color: var(--ink) }
-.filters { margin-bottom: 14px }
-.filters p { width: 100%; color: #45566e; font-size: 14px }
-.board { margin-bottom: 24px; border-radius: 12px; box-shadow: 0 2px 6px #24375014, 0 0 0 1px #d1d9e3; background: white }
-.board > p, main > p { padding: 24px }
-table { width: 100%; border-spacing: 0; text-align: center; font-variant-numeric: tabular-nums }
-thead { position: sticky; top: 0; z-index: 1; box-shadow: 0 2px 4px #192e4412 }
+main { padding-bottom: 24px }
+main > p { padding: 24px; color: var(--secondary) }
+.toolbar { padding: 19px 0; gap: 22px }
+.picker { position: relative; min-height: 40px; border-radius: 5px }
+.picker select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 15px }
+.picker svg:last-of-type { color: var(--muted) }
+.picker:hover svg { color: var(--ink) }
+.clan { min-width: 0; gap: 12px; font-size: 29px; font-weight: 700; letter-spacing: -.04em }
+.clan span { overflow-wrap: anywhere }
+.league { flex: none; color: var(--secondary) }
+.league svg:last-of-type { width: 15px }
+.tools { margin-left: auto; font-size: 13px; white-space: nowrap }
+.tools button { padding: 0 9px; color: var(--secondary); gap: 6px }
+.tools b { font-weight: 620; color: var(--ink) }
+.pending svg, .waiting, .attack { color: var(--gold) }
+.missed svg, .lost { color: var(--loss) }
+.tools .filter-toggle { color: var(--ink); margin-left: 6px; padding: 0 15px; background: #282e37; gap: 8px }
+.filters { margin-bottom: 18px; flex-wrap: wrap; font-size: 13px }
+.filters :is(input, select, button) { padding: 0 12px; background: var(--head); min-height: 38px }
+.filters input::placeholder { color: var(--secondary); opacity: 1 }
+.filters input { width: 225px; min-width: 0 }
+.filters p { width: 100%; color: var(--secondary) }
+.tools [aria-expanded=true], .tools [aria-pressed=true], .filters [aria-pressed=true] {
+  background: #394553; color: var(--ink);
+}
+.tools .pending[aria-pressed=true] { background: #523c24 }
+.tools .missed[aria-pressed=true] { background: #583337 }
+
+/* Column widths stay fixed while sorting, filtering or opening a player. */
+table {
+  width: 100%; border-spacing: 0; table-layout: fixed; background: var(--sheet);
+  text-align: center; border-radius: 9px;
+}
+col.player-name { width: 15% }
+col.th { width: 4% }
+col.attacks { width: 7% }
+col.breakdown { width: 3.5% }
+col.stars, col.defenses { width: 6.3% }
+col.conceded { width: 7.6% }
+col.avg_attack, col.avg_defense { width: 5.5% }
+col.avg_total { width: 7.5% }
+col.net_balance { width: 10.4% }
 th, td { padding: 0; white-space: nowrap }
+thead { position: sticky; top: 0; z-index: 1 }
+thead th { background: var(--head); color: var(--secondary) }
 .groups th {
-  height: 35px; background: #394b61; color: white; font: 17px var(--display);
-  text-shadow: 0 1px 1px #15233873; letter-spacing: .15px;
+  padding: 11px 0 3px; font-size: 11px; font-weight: 650;
+  letter-spacing: .12em; text-transform: uppercase;
 }
-.groups svg { vertical-align: middle; margin: -4px 6px 0 0; width: 24px; height: 24px }
-.groups th:first-child { border-radius: 12px 0 0; text-align: left; padding-left: 18px }
-.groups th:nth-child(2) { background: #9c492c }
-.groups th:nth-child(3) { background: #285d98 }
-.groups th:last-child { background: #544481; border-radius: 0 12px 0 0 }
-.labels th { background: #f5f7fa }
-.labels button {
-  position: relative; margin: auto; width: 100%; color: #44546a; background: transparent;
-  white-space: nowrap; border: 0; border-radius: 0; padding: 6px 5px; font-size: 13px;
-}
-.labels button:hover { background: #e8eef6 }
-.labels th:first-child button { justify-content: start; padding-left: 18px }
-.labels [aria-sort] button { color: #433376; background: #eeeafa }
-[aria-sort] button::after { content: '↓'; font-weight: 1000 }
+.groups th:first-child { padding-left: var(--inset); text-align: left; color: var(--muted); border-radius: 9px 0 0 }
+.groups th:last-child { border-radius: 0 9px 0 0 }
+.groups svg { width: 16px; height: 16px; margin: -2px 6px 0 0; vertical-align: middle }
+.groups .defense { color: var(--blue); background: #272e38 }
+.labels :is(.defenses, .conceded, .damage_received, .avg_defense) { background: #272e38 }
+.labels button { width: 100%; border-radius: 0; font-size: 12px; padding-bottom: 4px; gap: 4px }
+.labels button:hover { background: #303844; color: var(--ink) }
+[aria-sort] button { color: var(--ink); font-weight: 640 }
+[aria-sort] button::after { content: '↓'; font-size: 14px }
 [aria-sort=ascending] button::after { content: '↑' }
-.labels .triples button, .labels .doubles button, .labels .singles button, .labels .zeros button { color: #855012 }
-td, .player th, .totals th { border-top: 1px solid #e6eaf0 }
-.attacks, .defenses, .avg_total { border-left: 1px solid var(--line) }
-.totals th, .totals td { background: #e5ebf3; font-weight: 950; height: 40px; border-bottom: 1px solid #cad4e0 }
-.totals th { text-align: left; padding-left: 18px }
-.player { cursor: pointer; font-weight: 700 }
-.player:nth-child(even) { background: #f9fafc }
-.player:hover, .player.open { background: #eef4fc }
-.player button { width: 100%; min-height: 43px; border: 0; background: transparent; padding: 5px 12px; justify-content: start; font-size: 16px }
-.player button svg { margin-left: auto; width: 16px; height: 16px; color: var(--muted) }
-.player.open button svg { transform: rotate(180deg) }
-.rank { min-width: 25px; line-height: 24px; font-size: 13px; font-weight: 850; color: var(--muted) }
-.name { overflow-wrap: anywhere; white-space: normal; text-align: left; max-width: 16vw }
-.name small { margin-left: 5px; color: var(--muted) }
-.th, .zeros, .singles, .doubles { color: var(--muted) }
-.stars, .conceded, .triples { font-weight: 900 }
-.net_balance, .avg_total { font-weight: 900 }
-:is(.avg_total,.net_balance) .positive, dd.positive { color: #137743 }
-:is(.avg_total,.net_balance) .negative, dd.negative { color: #bc3835 }
-.net_balance span { display: inline-block; font-weight: 1000; border-radius: 6px; min-width: 49px; padding: 3px 6px }
-.net_balance .positive { background: #d9f3e5 }
-.net_balance .negative { background: #ffe2dd }
-.waiting { color: #975400; background: #ffedbd }
-.lost { color: #b03831; background: #ffe4df }
-.attacks span { display: inline-block; border-radius: 5px; padding: 2px 6px; font-weight: 800 }
-.detail td { white-space: normal; padding: 12px 16px; background: #eef3f9 }
-.player-info { flex-wrap: wrap; gap: 6px 22px; font-size: 14px; margin-bottom: 10px }
-.map { flex-wrap: wrap; gap: 6px; font-size: 12px; color: #4a5d75 }
-.map b { display: inline-block; min-width: 38px; padding: 4px; border-radius: 5px; margin-left: 3px }
-.map small { display: block }
-.s3 { color: white; background: #196a4d }
-.s2 { color: #134735; background: #99dec2 }
-.s1 { color: #18415a; background: #badbea }
-.s0 { color: #464c60; background: #d9dce6 }
-dl { display: grid; grid-template-columns: repeat(auto-fit,minmax(140px,1fr)); gap: 6px; text-align: left; margin-bottom: 10px }
-dl div { padding: 6px; background: white; border-radius: 6px }
-dt { font-size: 12px; color: var(--muted) }
-dd { font-weight: 900 }
-@media (min-width:1101px) and (max-width:1250px) {
-  table { font-size: 14px }
-  .labels button { font-size: 12px; padding-inline: 3px }
-  .player button { padding-inline: 6px }
+.labels th:first-child button, .player button { justify-content: start; padding-left: var(--inset); gap: 0; text-align: left }
+.totals th, .totals td { background: #303946; height: 41px; font-weight: 640; color: var(--ink) }
+.totals :is(.defenses, .conceded, .damage_received, .avg_defense) { background: #374251 }
+.totals .attacks { white-space: normal }
+.totals th { padding-left: var(--inset); text-align: left }
+.totals button { width: 100%; justify-content: space-between; font-weight: inherit }
+.player { scroll-margin-top: 110px; cursor: pointer; color: #d8dfe8 }
+.player > * { height: clamp(33px, 3.7vh, 44px); border-bottom: 1px solid var(--line) }
+.player :is(.defenses, .conceded, .damage_received, .avg_defense) { background: #1c2128 }
+.player button { width: 100%; min-height: 32px; border-radius: 0; color: var(--ink); font-weight: 580 }
+.rank { flex: none; width: 28px; color: var(--muted); font-size: 12px; font-weight: 450 }
+.identity { min-width: 0; white-space: normal; overflow-wrap: anywhere; padding-block: 4px }
+.identity small { font-size: 11px; margin-left: 6px; color: var(--secondary); font-weight: 450 }
+.player button svg, .totals button svg { margin: 0 6px 0 auto; width: 14px; color: var(--muted) }
+.player button[aria-expanded=true] svg, .totals button[aria-expanded=true] svg { transform: rotate(180deg) }
+.player .th, .player .dim { color: var(--muted); font-size: 13px }
+.player .stars, .player .conceded { color: var(--ink); font-weight: 630 }
+.player .attacks span { position: relative }
+.player .attacks svg { width: 14px; position: absolute; left: calc(100% + 3px); top: 50%; transform: translateY(-50%) }
+.player :is(.waiting, .lost) { font-weight: 610 }
+.player:hover > *, .player.open > *, .player:focus-within > * { background: #2a323d }
+.player:hover button svg, .player.open button svg { color: var(--ink) }
+.balance {
+  display: grid; align-items: center; grid-template-columns: 35% 1fr;
+  gap: 12px; padding-right: 14px; text-align: right; color: var(--secondary); font-weight: 660;
 }
-@media (max-width:1100px) {
-  .conceded, .net_balance { border-left: 1px solid var(--line) }
-  .toolbar { gap: 6px }
-  .picker { font-size: 24px }
-  .player th { width: 34% }
+.balance svg { width: 100%; height: 5px; background: #323a44; border-radius: 3px; fill: currentColor }
+.balance.positive, .totals .net_balance .positive, .totals .avg_total .positive, dd.positive { color: var(--gain) }
+.balance.negative, .totals .net_balance .negative, .totals .avg_total .negative, dd.negative { color: var(--loss) }
+
+/* The expanded row adds only the measurements missing at this width. */
+.detail td { white-space: normal; text-align: left; padding: 14px var(--inset); background: #202630; font-size: 13px }
+.player-info { flex-wrap: wrap; gap: 6px 20px; color: var(--secondary) }
+.player-info b { color: var(--ink); overflow-wrap: anywhere }
+.map { flex-wrap: wrap; gap: 7px 12px; color: var(--secondary); font-size: 12px }
+.detail * + .map, .player-info + dl { margin-top: 12px }
+.map > span { display: inline-block; width: 76px; text-align: center }
+.map small { display: block; margin-bottom: 3px }
+.map b { display: inline-block; width: 46px; text-align: center; padding: 4px 0; margin-left: 4px; background: #303743; border-radius: 4px; font-weight: 620 }
+.map .s3 { background: #21634f; color: #e4fff5 }
+.map .s2 { background: #244b46; color: #bcf6e8 }
+.map .s1 { background: #314462; color: #c9e2ff }
+.map .s0 { color: var(--ink) }
+.map .waiting { background: #523c24 }
+.map .lost { background: #583337 }
+dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(138px, 1fr)); gap: 12px }
+dt { color: var(--secondary); font-size: 12px }
+dd { font-weight: 630; margin-top: 2px }
+
+@media (max-width: 1200px) {
+  :root { --gutter: 18px; --inset: 12px }
+  table { font-size: 13px }
+  .labels button { font-size: 11px; gap: 2px }
+  .rank { width: 23px; font-size: 11px }
+  .balance { gap: 9px; padding-right: 10px }
 }
-@media (max-width:780px) {
-  .toolbar { padding: 12px 0; display: grid; grid-template-columns: repeat(6,1fr) }
-  .toolbar > * { grid-column: span 2; margin: 0; min-width: 0 }
-  .toolbar .picker, .toolbar > select { grid-column: span 3 }
-  .picker { font-size: 21px; overflow-wrap: anywhere }
-  .toolbar button, .toolbar > select { padding: 5px; font-size: 13px; gap: 3px }
-  .bar { height: 49px }
-  .bar strong { font-size: 19px }
-  .bar > svg { width: 29px }
-  .filters > * { flex: 1; min-width: 130px }
-  .filters button { font-size: 13px }
-  .player th { width: 30% }
-  .name { max-width: 19vw }
-  table { font-size: 14px; table-layout: fixed }
-  .groups th:first-child { width: 31% }
-  .groups th:nth-child(2) { width: 34% }
-  .groups th { font-size: 14px }
-  .groups svg { display: none }
-  .groups th:first-child, .labels th:first-child button, .totals th { padding-left: 7px }
-  .labels button { font-size: 11px; gap: 1px; padding: 2px 0; min-height: 31px }
-  .player button { padding: 3px 4px; font-size: 14px; gap: 4px }
-  .player button svg { width: 13px; flex: none }
-  .rank { font-size: 11px; min-width: 16px }
-  .attacks span, .net_balance span { padding: 3px; min-width: 0 }
-  .net_balance span { min-width: 36px }
-  .detail td { padding: 10px }
-  .player-info { text-align: left; font-size: 13px }
+@media (min-width: 760px) and (max-width: 1079px) {
+  col.player-name { width: 18% }
+  col.th { width: 4.5% }
+  col.attacks { width: 10% }
+  col.stars, col.defenses { width: 7% }
+  col.conceded { width: 8% }
+  col.avg_attack, col.avg_defense { width: 6.5% }
+  col.avg_total { width: 9% }
+  col.net_balance { width: 12% }
+  .balance { display: block; text-align: center; padding: 0 }
+  .balance svg { display: none }
+  .labels [aria-sort] button { flex-wrap: wrap; align-content: center }
+  .player > * { height: 40px }
+  .clan { font-size: 25px }
+  .toolbar { gap: 10px }
+  .tools { gap: 2px }
 }
-@media (max-width:400px) {
-  .labels button { font-size: 10px }
-  .toolbar button, .toolbar > select { font-size: 12px }
+@media (max-width: 759px) {
+  :root { --gutter: 15px }
+  .bar { height: 50px; gap: 6px }
+  .bar strong { font-size: 17px }
+  .bar img { width: 24px; height: 24px }
+  main { width: 100% }
+  .toolbar, .filters { padding-inline: var(--gutter); gap: 8px }
+  .toolbar { display: grid; grid-template-columns: 1fr auto; padding-block: 12px }
+  .clan { font-size: 23px; gap: 5px }
+  .picker { min-height: 36px }
+  .picker svg { width: 15px }
+  .league { font-size: 13px; gap: 4px }
+  .league svg:first-child { display: none }
+  .tools { grid-column: 1 / -1; margin: 0; gap: 12px; font-size: 12px }
+  .tools button { padding: 0; gap: 4px }
+  .tools button[aria-pressed=true] { padding-inline: 4px; margin-inline: -4px }
+  .tools svg { width: 15px }
+  .tools .filter-toggle { margin-left: auto; padding-inline: 10px; gap: 5px }
+  .filters { margin-bottom: 12px }
+  .filters > * { flex: 1 1 140px }
+  .filters :is(input, select, button) { padding-inline: 6px; font-size: 12px }
+  table { border-radius: 0 }
+  col.player-name { width: 34% }
+  col.attacks { width: 17% }
+  col.stars, col.conceded { width: 13% }
+  col.net_balance { width: 23% }
+  .labels button { min-height: 39px; padding: 0 }
+  .labels .stars { color: var(--gold) }
+  .labels .conceded { color: var(--blue) }
+  .labels [aria-sort] button { gap: 1px }
+  .labels [aria-sort] button::after { font-size: 11px }
+  .rank { width: 21px }
+  .totals button { min-height: 41px }
+  .player button { min-height: 47px }
+  .player button svg { margin-right: 0; width: 13px }
+  .identity small { display: block; margin: 2px 0 0; color: var(--muted); font-size: 10.5px }
+  .player .attacks span { display: inline-flex; align-items: center; gap: 3px }
+  .player .attacks svg { position: static; transform: none; width: 12px }
+  .balance { gap: 6px; padding-right: 12px }
+  .detail td { padding-inline: var(--gutter) }
+  .player-info { font-size: 12px }
+  .map.single { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px }
+  .map.single > span { width: auto; font-size: 11px }
+  .map.single b { display: block; width: 100%; margin: 4px 0 0 }
+}
+@media (max-width: 369px) {
+  :root { --gutter: 10px; --inset: 8px }
+  .clan { font-size: 20px }
+  .league, .tools { font-size: 11px }
+  .tools { gap: 9px; flex-wrap: wrap }
+  .tools .filter-toggle { padding-inline: 6px }
   .rank { display: none }
-  .name { max-width: 100% }
-  .filter-toggle svg { display: none }
+  .labels button { font-size: 10.5px }
+  col.player-name { width: 32% }
+  col.attacks { width: 20% }
+  col.stars, col.conceded { width: 15% }
+  col.net_balance { width: 18% }
+  .balance { display: block; padding: 0; text-align: center }
+  .balance svg { display: none }
+}
+@media (pointer: coarse) {
+  .player button { min-height: 44px }
+  .filters input, .filters select { font-size: 16px }
+  .filters select { flex-basis: auto }
 }

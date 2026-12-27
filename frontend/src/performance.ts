@@ -38,35 +38,39 @@ export interface Report {
 
 export type Metric = keyof Metrics
 export type SortKey = Metric | 'name' | 'town_hall' | 'score'
-interface Column { key: Metric; title: string; short: string; compact?: boolean }
+export interface Column { key: Metric; title: string; short: string; mobile?: string; tablet?: string; breakdown?: boolean }
 export const columns: Column[] = [
-  { key: 'attacks', title: 'Ataques utilizados', short: 'Ataques', compact: true },
-  { key: 'triples', title: 'Tres estrellas', short: '3 ★' },
-  { key: 'doubles', title: 'Dos estrellas', short: '2 ★' },
-  { key: 'singles', title: 'Una estrella', short: '1 ★' },
-  { key: 'zeros', title: 'Cero estrellas', short: '0 ★' },
-  { key: 'stars', title: 'Estrellas ganadas', short: 'Estrellas', compact: true },
+  { key: 'attacks', title: 'Ataques utilizados', short: 'Ataques', mobile: 'Atq.' },
+  { key: 'triples', title: 'Ataques de 3 ★', short: '3 ★', breakdown: true },
+  { key: 'doubles', title: 'Ataques de 2 ★', short: '2 ★', breakdown: true },
+  { key: 'singles', title: 'Ataques de 1 ★', short: '1 ★', breakdown: true },
+  { key: 'zeros', title: 'Ataques de 0 ★', short: '0 ★', breakdown: true },
+  { key: 'stars', tablet: '★ Gan.', title: 'Estrellas ganadas', short: 'Estrellas', mobile: '★ Gan.' },
   { key: 'destruction', title: 'Destrucción media', short: 'Destr.' },
   { key: 'avg_attack', title: 'Promedio de ataque', short: 'Prom.' },
-  { key: 'defenses', title: 'Defensas', short: 'Defensas' },
-  { key: 'conceded', title: 'Estrellas recibidas', short: 'Estrellas', compact: true },
+  { key: 'defenses', tablet: 'Def.', title: 'Defensas', short: 'Defensas' },
+  { key: 'conceded', tablet: '★ Rec.', title: 'Estrellas recibidas', short: '★ recibidas', mobile: '★ Rec.' },
   { key: 'damage_received', title: 'Destrucción recibida', short: 'Destr.' },
   { key: 'avg_defense', title: 'Promedio de defensa', short: 'Prom.' },
-  { key: 'avg_total', title: 'Promedio total', short: 'Prom. total' },
-  { key: 'net_balance', title: 'Balance neto', short: 'Balance', compact: true },
+  { key: 'avg_total', tablet: 'Prom.', title: 'Promedio total', short: 'Prom. total' },
+  { key: 'net_balance', tablet: 'Balance', title: 'Balance neto', short: 'Balance neto', mobile: 'Neto' },
 ]
 
 export function sign(value: number | null) {
   return !value ? '' : value > 0 ? 'positive' : 'negative'
 }
 
+export function decimal(value: number, precision = 2) {
+  return value.toFixed(precision).replace('.', ',')
+}
+
 export function format(row: Metrics, key: Metric) {
   const value = row[key]
   if (value == null) return 'N/D'
   if (key === 'attacks') return value + '/' + row.available
-  if (key === 'damage_received' || key === 'destruction') return value.toFixed(1) + '%'
+  if (key === 'damage_received' || key === 'destruction') return decimal(value, 1) + '%'
   const prefix = (key === 'avg_total' || key === 'net_balance') && value > 0 ? '+' : ''
-  return prefix + (key.startsWith('avg_') ? value.toFixed(2) : String(value))
+  return prefix + (key.startsWith('avg_') ? decimal(value) : String(value))
 }
 
 export function compare(a: Player, b: Player, key: SortKey, descending: boolean) {
