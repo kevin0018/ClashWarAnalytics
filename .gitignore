@@ -5,4 +5,9 @@ venv/
 .DS_Store
 *.xlsx
 *.xlsx#
-service_account.jsonruntime/
+service_account.json
+runtime/
+*.sqlite3
+*.sqlite3-*
+frontend/node_modules/
+frontend/dist/
