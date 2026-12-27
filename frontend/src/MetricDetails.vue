@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FrequencyCell from './FrequencyCell.vue'
 import { format, sign, type Column, type Metrics } from './performance'
 
 defineProps<{ row: Metrics; fields: Column[] }>()
@@ -8,7 +9,8 @@ defineProps<{ row: Metrics; fields: Column[] }>()
   <dl>
     <div v-for="c in fields" :key="c.key">
       <dt>{{ c.title }}</dt>
-      <dd :class="c.key === 'avg_total' && sign(row[c.key])">{{ format(row, c.key) }}</dd>
+      <dd v-if="c.breakdown" :class="c.key"><FrequencyCell :row="row" :field="c.key" /></dd>
+      <dd v-else :class="c.key === 'avg_total' && sign(row[c.key])">{{ format(row, c.key) }}</dd>
     </div>
   </dl>
 </template>
