@@ -70,7 +70,7 @@ button, select, input {
   padding: 0;
 }
 button, select { cursor: pointer }
-button, .brand, .bar, .toolbar, .tools, .filters, .filters label, .player-info, .map, .search {
+button, .brand, .bar, .toolbar, .tools, .filters, .filters label, .map, .search {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -164,7 +164,8 @@ thead th { background: var(--soft); color: var(--text) }
 .totals .attacks { white-space: normal }
 .totals button { width: 100%; justify-content: space-between; font-weight: inherit }
 .totals button svg { margin-right: 4px }
-.player { scroll-margin-top: 115px; cursor: pointer; color: var(--text) }
+.player { cursor: pointer; color: var(--text); -webkit-tap-highlight-color: transparent }
+.player, .player button { scroll-margin-top: 115px }
 .player > * { height: var(--row); border-bottom: 1px solid var(--line) }
 .player button { width: 100%; min-height: calc(var(--row) - 1px); border-radius: 0; color: var(--ink); font-size: 15px; font-weight: 500 }
 .rank { flex: none; width: 31px; color: var(--quiet); font-size: 11.5px; letter-spacing: -.02em; font-weight: 500 }
@@ -181,17 +182,17 @@ thead th { background: var(--soft); color: var(--text) }
 .player .used svg { width: 14px; position: absolute; left: calc(100% + 3px); top: 50%; transform: translateY(-50%) }
 .player :is(.waiting, .lost) { font-weight: 670 }
 tbody .player:is(:hover, .open, :focus-within) > * { background: var(--hover) }
-.player:hover button svg, .player.open button svg { color: var(--ink) }
+.player:hover button svg, .player.open button svg { color: var(--accent) }
+@media (min-width: 760px) {
+  .player button[aria-expanded=true] svg { transform: rotate(-90deg) }
+}
 .positive { color: var(--gain) }
 .negative { color: var(--loss) }
 
-/* On smaller screens the expanded row contains the remaining metrics. */
+/* Optional, table-wide round maps and extra clan totals. */
 .detail { font-family: 'Inter Variable', sans-serif }
 .detail td { white-space: normal; text-align: left; padding: 15px var(--inset); background: var(--soft); font-size: 13px }
-.player-info { flex-wrap: wrap; gap: 6px 20px; color: var(--text) }
-.player-info b { color: var(--ink); overflow-wrap: anywhere }
 .map { flex-wrap: wrap; gap: 7px 12px; color: var(--text); font-size: 12px }
-.detail * + .map, .player-info + dl { margin-top: 12px }
 .map > span { display: inline-block; width: 76px; text-align: center }
 .map small { display: block; margin-bottom: 3px }
 .map b { display: inline-block; width: 46px; text-align: center; padding: 4px 0; margin-left: 4px; background: var(--surface); border-radius: 4px; font-weight: 650 }
@@ -207,7 +208,7 @@ dd { font-weight: 630; margin-top: 2px }
 .dim .frequency { color: inherit }
 .frequency svg { position: absolute; inset: 0; width: 100%; height: 100% }
 .frequency b { position: relative; font-weight: 500 }
-.detail .frequency { display: inline-grid; min-width: 56px; height: 24px; font-family: var(--numbers) }
+dd .frequency { display: inline-grid; min-width: 56px; height: 24px; font-family: var(--numbers) }
 .triples .frequency svg { color: var(--triples) }
 .doubles .frequency svg { color: var(--doubles) }
 .singles .frequency svg { color: var(--singles) }
@@ -277,7 +278,6 @@ dd { font-weight: 630; margin-top: 2px }
   .player .used { display: inline-flex; align-items: center; gap: 3px }
   .player .used svg { position: static; transform: none; width: 12px }
   .detail td { padding-inline: var(--gutter) }
-  .player-info { font-size: 12px }
   .map.single { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px }
   .map.single > span { width: auto; font-size: 11px }
   col.net_balance { width: 17% }

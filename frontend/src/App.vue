@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, shallowRef } from 'vue'
 import ContextPicker from './ContextPicker.vue'
 import FrequencyCell from './FrequencyCell.vue'
 import ThemePicker from './ThemePicker.vue'
 import Icon from './Icon.vue'
 import MetricDetails from './MetricDetails.vue'
-import { columns, compare, decimal, format, sign, type Cell, type Player, type Report, type SortKey } from './performance'
+import PlayerPopover from './PlayerPopover.vue'
+import RoundMap from './RoundMap.vue'
+import { columns, compare, decimal, format, sign, type Player, type Report, type SortKey } from './performance'
 
 const report = ref<Report>()
 const clan = ref('')
@@ -16,7 +18,7 @@ const search = ref('')
 const mode = ref('all')
 const filters = ref(false)
 const heatmap = ref(false)
-const opened = ref('')
+const opened = shallowRef<{ player: Player; trigger: HTMLButtonElement }>()
 const loading = ref(false)
 const failed = ref(false)
 const sortKey = ref<SortKey>('net_balance')
@@ -104,7 +106,6 @@ async function load(reset?: 'clan' | 'season' | 'event') {
     search.value = ''
     mode.value = 'all'
     if (sortKey.value === 'score') sortKey.value = 'net_balance'
-    opened.value = ''
     showTotals.value = false
   }
   loading.value = true
@@ -115,6 +116,7 @@ async function load(reset?: 'clan' | 'season' | 'event') {
     const response = await fetch('/api/history?' + query)
     if (!response.ok) throw new Error()
     const result: Report = await response.json()
+    opened.value = undefined
     report.value = result
     if (!clan.value) clan.value = result.clans[0]?.tag ?? ''
     if (reset === 'clan') eventDate.value = result.events?.[0] ?? ''
@@ -124,18 +126,9 @@ async function load(reset?: 'clan' | 'season' | 'event') {
     loading.value = false
   }
 }
-function cellLabel(cell: Cell | null) {
-  if (!cell) return 'Sin convocar'
-  if (cell.pending) return 'Pendiente'
-  return cell.missed ? 'Perdido' : cell.stars + ' estrellas'
-}
-function roundClass(cell: Cell | null) {
-  return cell && (cell.pending ? 'waiting' : cell.missed ? 'lost' : 's' + Math.min(cell.stars, 3))
-}
-function reason(p: Player) {
-  if (!p.current) return 'Fuera del clan'
-  if (!p.attacks) return 'Sin ataques'
-  return p.selected ? 'Titular' : 'Reserva'
+function togglePlayer(player: Player, event: MouseEvent) {
+  const trigger = (event.currentTarget as HTMLTableRowElement).querySelector('button')!
+  opened.value = opened.value?.trigger === trigger ? undefined : { player, trigger }
 }
 onMounted(() => {
   narrow.addEventListener('change', resize)
@@ -283,9 +276,11 @@ onUnmounted(() => {
             <td :colspan="span"><MetricDetails :row="report.totals" :fields="extras" /></td>
           </tr>
           <template v-for="(p, index) in visible" :key="p.tag">
-            <tr class="player" :class="{ open: opened === p.tag }" @click="opened = opened === p.tag ? '' : p.tag">
+            <tr class="player" :class="{ open: opened?.player === p }" @click="togglePlayer(p, $event)">
               <th scope="row">
-                <button :aria-expanded="opened === p.tag" :aria-label="'Detalle de ' + p.name + (compact ? ', TH ' + (p.town_hall ?? 'N/D') : '')">
+                <button aria-haspopup="dialog" :aria-expanded="opened?.player === p"
+                  :aria-controls="opened?.player === p ? 'player-detail' : undefined"
+                  :aria-label="'Detalle de ' + p.name + (compact ? ', TH ' + (p.town_hall ?? 'N/D') : '')">
                   <span class="rank">{{ index + 1 }}</span>
                   <span class="identity">
                     <span class="name">{{ p.name }}</span>
@@ -310,28 +305,16 @@ onUnmounted(() => {
                 <template v-else>{{ format(p, c.key) }}</template>
               </td>
             </tr>
-            <tr v-if="opened === p.tag || heatmap" class="detail">
-              <td :colspan="span">
-                <div v-if="opened === p.tag" class="player-info">
-                  <b>{{ p.name }} · {{ p.tag }}</b>
-                  <span>{{ attackStatus(p) }}</span>
-                  <span>{{ reason(p) }} · {{ decimal(p.score) }} ★ por oportunidad</span>
-                </div>
-                <MetricDetails v-if="reduced && opened === p.tag" :row="p" :fields="extras" />
-                <div class="map" :class="{ single: eventDate }" :aria-label="'Rondas de ' + p.name">
-                  <span v-for="(cell, i) in p.cells" :key="i" :title="report.rounds[i].opponent + ' · ' + cellLabel(cell)">
-                    <small v-if="!eventDate">{{ report.rounds[i].event }}</small>
-                    R{{ report.rounds[i].round_number }}
-                    <b :class="roundClass(cell)">
-                      {{ !cell ? '–' : cell.pending ? 'Pend.' : cell.missed ? '×' : cell.stars + ' ★' }}
-                    </b>
-                  </span>
-                </div>
-              </td>
+            <tr v-if="heatmap" class="detail">
+              <td :colspan="span"><RoundMap :player="p" :rounds="report.rounds" :single="!!eventDate" /></td>
             </tr>
           </template>
         </tbody>
       </table>
+      <PlayerPopover v-if="opened" :key="opened.player.tag" :player="opened.player" :trigger="opened.trigger"
+        :attack-status="attackStatus(opened.player)" @close="opened = undefined">
+        <RoundMap :player="opened.player" :rounds="report.rounds" :single="!!eventDate" />
+      </PlayerPopover>
       <p v-if="!visible.length" role="status">No hay jugadores que coincidan con estos filtros.</p>
     </template>
   </main>

@@ -10,7 +10,7 @@ defineProps<{ row: Metrics; fields: Column[] }>()
     <div v-for="c in fields" :key="c.key">
       <dt>{{ c.title }}</dt>
       <dd v-if="c.breakdown" :class="c.key"><FrequencyCell :row="row" :field="c.key" /></dd>
-      <dd v-else :class="c.key === 'avg_total' && sign(row[c.key])">{{ format(row, c.key) }}</dd>
+      <dd v-else :class="(c.key === 'avg_total' || c.key === 'net_balance') && sign(row[c.key])">{{ format(row, c.key) }}</dd>
     </div>
   </dl>
 </template>

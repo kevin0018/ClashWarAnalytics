@@ -1,7 +1,7 @@
 <script setup lang="ts">
 defineProps<{
   name: 'calendar' | 'reload' | 'info' | 'down' | 'pending' | 'missed' | 'filters' | 'attack' | 'defense' | 'cup' | 'search' | 'team' | 'star' | 'sort'
-    | 'light' | 'dark' | 'system' | 'external' | 'check'
+    | 'light' | 'dark' | 'system' | 'external' | 'check' | 'close'
 }>()
 </script>
 
@@ -13,6 +13,7 @@ defineProps<{
       <path d="M7 3v4m10-4v4M3 10h18"/>
     </g>
     <path v-else-if="name === 'reload'" d="M20 4v6h-6M4 20v-6h6M4 9a8.4 8.4 0 0 1 16 1M20 15a8.4 8.4 0 0 1-16-1"/>
+    <path v-else-if="name === 'close'" d="m6 6 12 12M6 18 18 6"/>
     <path v-else-if="name === 'check'" stroke-width="2.5" d="m5 12 4 4L19 6"/>
     <path v-else-if="name === 'down'" d="m6 9 6 6 6-6"/>
     <g v-else-if="name === 'filters'">
