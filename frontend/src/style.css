@@ -1,0 +1,96 @@
+:root {
+  font: 15px/1.5 "Segoe UI", system-ui, sans-serif;
+  color: #142843;
+  background: #f4f7fc;
+  --ink: #142843;
+  --teal: #087566;
+  --muted: #52657d;
+  --line: #dce5ef;
+}
+
+* { box-sizing: border-box }
+body, h1, h2, p { margin: 0 }
+header { background: var(--ink); color: white }
+.bar, main { width: min(1320px, 94%); margin: auto }
+.bar, .controls, fieldset, .toolbar, .legend, .strategy, [role=group] {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+.bar { min-height: 70px; gap: 8px }
+.bar strong { font-size: 19px; letter-spacing: -.5px }
+.bar span { font-weight: 400 }
+.bar button { margin-left: auto; color: white; border-color: #52657d; background: transparent }
+.bar button:hover { background: #284365 }
+main { padding: 32px 0 56px }
+.controls, .strategy, .toolbar { justify-content: space-between }
+.controls { margin-bottom: 24px }
+.kicker, label, thead th { font-size: 12px; font-weight: 650; color: var(--muted) }
+.kicker { text-transform: uppercase; letter-spacing: 1.8px; color: var(--teal) }
+h1, h2 { font-family: "Arial Narrow", Arial, sans-serif; font-weight: 800; line-height: 1.2 }
+h1 { font-size: clamp(26px, 3vw, 36px); letter-spacing: -1px; margin-top: 5px }
+h2 { font-size: 20px; margin-bottom: 5px }
+fieldset { margin: 0; padding: 0; min-width: 0; border: 0 }
+button, select, input {
+  font-family: inherit; font-size: 14px; font-weight: 500;
+  color: var(--ink); border: 1px solid #becddd; background: white;
+  padding: 8px 12px; min-height: 40px; border-radius: 7px;
+}
+select, button, summary { cursor: pointer }
+button:hover, select:hover { background: #eff5fa }
+:focus-visible { outline: 3px solid #338ce0; outline-offset: 2px }
+select { display: block; margin-top: 4px; max-width: 100% }
+.strategy {
+  padding: 20px 24px; background: var(--ink); color: white; border-radius: 12px;
+  margin-bottom: 20px; border-left: 6px solid #ffd76a;
+}
+.strategy div { flex: 1 1 480px; max-width: 890px }
+.strategy label, .strategy p, details { color: #dce5ef }
+.strategy p, details { font-size: 14px }
+.strategy select { width: 85px }
+summary { color: #ffd76a; width: fit-content; margin-top: 6px }
+.board { border: 1px solid var(--line); background: white; border-radius: 12px; overflow: hidden }
+.toolbar, .board p { padding: 18px 20px }
+[role=group] { gap: 4px }
+[role=group] button { border-color: transparent; font-weight: 600 }
+button[aria-pressed=true] { background: var(--teal); color: white }
+input { width: 245px; max-width: 100% }
+.legend { padding: 0 20px 16px; gap: 6px; font-size: 13px; color: var(--muted) }
+.tile {
+  position: relative; display: inline-grid; place-items: center; border-radius: 6px; font-weight: 700;
+  width: 38px; height: 34px; background: #f4f7fc; color: var(--muted);
+}
+.legend .tile { width: 24px; height: 24px }
+.legend .key { display: inline-flex; gap: 5px; align-items: center; margin-left: 5px }
+.s0 { background: #dce5ef; color: var(--ink) }
+.s1 { background: #c3e6ee; color: var(--ink) }
+.s2 { background: #6bc7b6; color: #103f3b }
+.s3 { background: var(--teal); color: white }
+.miss { color: #b6363a; background: #ffe2e2; font-size: 19px }
+.lost { color: #b6363a; font-weight: 700 }
+.starter { color: var(--teal); font-weight: 700 }
+.scroll { overflow: auto; max-height: 68vh }
+table { width: 100%; border-spacing: 0; font-size: 14px; font-variant-numeric: tabular-nums }
+td, th { text-align: center; padding: 8px 5px; border-top: 1px solid var(--line); white-space: nowrap }
+th:first-child {
+  text-align: left; position: sticky; left: 0; background: white; z-index: 1;
+  border-right: 1px solid var(--line); padding-inline: 20px;
+}
+thead th { position: sticky; top: 0; z-index: 2; padding: 12px 8px }
+thead th, thead th:first-child { background: #eff4fa }
+thead th:first-child { z-index: 3 }
+tbody tr:hover, tbody tr:hover th { background: #f4f7fc }
+small { display: block; color: var(--muted); font: 11px/1.4 ui-monospace, monospace }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+@media (max-width: 720px) {
+  main { padding-top: 22px }
+  .bar strong { font-size: 16px }
+  .bar svg { width: 27px }
+  button, .bar button { padding: 6px 8px; font-size: 13px }
+  fieldset { width: 100%; gap: 8px }
+  fieldset label { flex: 1 }
+  fieldset label:first-child { flex-basis: 100% }
+  select, input { width: 100% }
+  .strategy, .toolbar, .legend { padding: 14px }
+  .legend { padding-top: 0 }
+  th:first-child { padding-inline: 10px; white-space: normal; max-width: 120px; overflow-wrap: anywhere }
+  tbody th { min-width: 105px }
+}
