@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
+import ContextPicker from './ContextPicker.vue'
 import FrequencyCell from './FrequencyCell.vue'
 import ThemePicker from './ThemePicker.vue'
 import Icon from './Icon.vue'
@@ -44,7 +45,12 @@ const playerSpan = computed(() => compact.value ? 1 : 2)
 const extras = computed(() => columns.filter(c => !fields.value.includes(c)))
 const span = computed(() => fields.value.length + playerSpan.value)
 const players = computed(() => report.value?.players ?? [])
-const current = computed(() => report.value?.clans.find(c => c.tag === clan.value))
+const clanOptions = computed(() => (report.value?.clans ?? []).map(c => ({
+  value: c.tag, label: c.name, detail: c.tag,
+})))
+const leagueOptions = computed(() => ['', ...(report.value?.events ?? [])].map(date => ({
+  value: date, label: leagueLabel(date),
+})))
 const visible = computed(() => players.value.filter(p => {
   if (mode.value === 'lineup' && !p.selected) return false
   if (mode.value === 'missed' && !p.missed) return false
@@ -181,19 +187,10 @@ onUnmounted(() => {
           <path fill="var(--page)" d="m18 51 24-19 24 19-9 7-15-12-15 12zm15 12 9-7 9 7-9 7z"/>
         </svg>
         <div class="context">
-          <label class="picker clan">
-            <span>{{ current?.name }}</span><Icon name="down" />
-            <select v-model="clan" aria-label="Clan" :disabled="loading" @change="load('clan')">
-              <option v-for="c in report.clans" :key="c.tag" :value="c.tag">{{ c.name }} · {{ c.tag }}</option>
-            </select>
-          </label>
-          <label class="picker league">
-            <Icon name="calendar" />{{ leagueLabel(eventDate) }}<Icon name="down" />
-            <select v-model="eventDate" aria-label="Inicio de liga" :disabled="loading" @change="load('event')">
-              <option value="">Todas las ligas</option>
-              <option v-for="date in report.events" :key="date" :value="date">{{ leagueLabel(date) }}</option>
-            </select>
-          </label>
+          <ContextPicker v-model="clan" class="clan" label="Clan" :options="clanOptions"
+            :disabled="loading" @update:model-value="load('clan')" />
+          <ContextPicker v-model="eventDate" class="league" label="Inicio de liga" :options="leagueOptions"
+            :disabled="loading" calendar @update:model-value="load('event')" />
         </div>
         <div class="tools">
           <label v-if="!reduced" class="search">

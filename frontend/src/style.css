@@ -70,20 +70,20 @@ button, select, input {
   padding: 0;
 }
 button, select { cursor: pointer }
-button, .brand, .bar, .toolbar, .tools, .picker, .filters, .filters label, .player-info, .map, .search {
+button, .brand, .bar, .toolbar, .tools, .filters, .filters label, .player-info, .map, .search {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 button { justify-content: center; font-weight: 560; min-height: 36px }
 button:disabled, select:disabled { cursor: wait; opacity: .6 }
-button:focus-visible, .sheet-link:focus-visible, .filters :focus-visible, .picker:focus-within, .search:focus-within {
+button:focus-visible, .sheet-link:focus-visible, .filters :focus-visible, .search:focus-within {
   outline: 2px solid var(--focus); outline-offset: -2px;
 }
 svg { flex: none; vertical-align: middle }
 main, .bar { width: min(100% - 2 * var(--gutter), 1680px); margin: auto }
 .bar { height: 48px; gap: 5px }
-.brand, .clan, .groups th, .identity, .filters, .tools { font-family: var(--display); font-weight: 700 }
+.brand, .groups th, .identity, .filters, .tools { font-family: var(--display); font-weight: 700 }
 .brand { margin-right: auto; font-size: 19px; letter-spacing: -.06em }
 .brand i { font-style: inherit; font-weight: 500 }
 .brand svg { color: var(--accent) }
@@ -109,15 +109,7 @@ main { padding-bottom: 24px }
 main > p { padding: 24px; color: var(--text) }
 .toolbar { padding: 14px 0 12px; gap: 10px }
 .emblem { width: 37px; height: auto; color: var(--accent) }
-.context { min-width: 0; display: flex; align-items: center; gap: 21px }
-.picker { position: relative; border-radius: 4px }
-.picker select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 15px }
-.picker svg:last-of-type { color: var(--quiet) }
-.picker:hover svg { color: var(--accent) }
-.clan { gap: 7px; font-size: 33px; line-height: 1.15; letter-spacing: -.055em }
-.clan span { overflow-wrap: anywhere }
-.league { min-height: 25px; color: var(--text); font-size: 13px; font-weight: 550; gap: 6px }
-.league svg { width: 15px; height: 15px }
+.context { min-width: 0; display: flex; align-items: center; gap: 18px }
 .tools { margin-left: auto; white-space: nowrap; gap: 7px }
 .tools button { padding: 0 9px; color: var(--text); gap: 5px }
 .tools b { font-weight: 730; font-size: 15px; color: var(--ink) }
@@ -256,9 +248,6 @@ dd { font-weight: 630; margin-top: 2px }
   .player > * { height: 40px }
   .emblem { width: 45px }
 }
-@media (max-width: 970px) {
-  .clan { font-size: 29px }
-}
 @media (max-width: 759px) {
   :root { --gutter: 15px; --row: 49px; --inset: 12px }
   .bar { gap: 2px }
@@ -268,11 +257,7 @@ dd { font-weight: 630; margin-top: 2px }
   main { width: 100% }
   .toolbar, .filters { padding-inline: var(--gutter); gap: 8px }
   .toolbar { display: grid; grid-template-columns: auto 1fr; padding-block: 9px 10px; column-gap: 11px }
-  .picker { min-height: 26px }
-  .picker svg { width: 15px }
-  .league { font-size: 12px; gap: 5px }
-  .context { gap: 1px }
-  .league svg:first-child { width: 13px }
+  .context { gap: 5px }
   .tools { grid-column: 1 / -1; margin: 0; gap: 13px; font-size: 12px }
   .tools b { font-size: 13px }
   .tools button { padding: 0; gap: 4px }
@@ -306,7 +291,6 @@ dd { font-weight: 630; margin-top: 2px }
 }
 @media (max-width: 369px) {
   :root { --gutter: 10px; --inset: 8px }
-  .clan { font-size: 25px }
   .tools { gap: 7px; flex-wrap: wrap; font-size: 11px }
   .tools .filter-toggle { padding-inline: 6px }
   .rank { display: none }
