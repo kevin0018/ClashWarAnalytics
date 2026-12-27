@@ -1,5 +1,6 @@
 import requests
 from src.config import Config
+from src.redaction import http_diagnostic
 
 class CoCClient:
     """Wrapper client to interact with Clash of Clans API."""
@@ -18,15 +19,16 @@ class CoCClient:
             return response.json()
 
         except requests.exceptions.HTTPError as err:
-            if err.response.status_code == 403:
+            status = getattr(err.response, "status_code", None)
+            if status == 403:
                 print(f"[ERROR 403] Access denied. Your IP might have changed.")
-            elif err.response.status_code == 404:
+            elif status == 404:
                 print(f"[ERROR 404] Resource not found. Check if the Tag is correct.")
             else:
-                print(f"[ERROR] HTTP Error: {err}")
+                print(f"[ERROR] HTTP Error: {http_diagnostic(err)}")
             return None
         except Exception as e:
-            print(f"[ERROR] Connection failed: {e}")
+            print(f"[ERROR] Connection failed: {http_diagnostic(e)}")
             return None
 
     def get_clan_info(self, clan_tag: str):

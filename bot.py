@@ -8,6 +8,7 @@ import requests
 from src.config import Config
 from src.notifications import send_telegram_message
 from src.pipeline import run_pipeline
+from src.redaction import http_diagnostic, redact, safe_error
 from src.runtime_state import load_status, mark_error, mark_finished, mark_running
 
 
@@ -30,7 +31,7 @@ class TelegramBotRunner:
                 for update in self.get_updates():
                     self.handle_update(update)
             except Exception as exc:
-                print(f"[BOT] Polling error: {exc}")
+                print(f"[BOT] Polling error: {http_diagnostic(exc)}")
                 time.sleep(5)
 
     def get_updates(self):
@@ -84,9 +85,9 @@ class TelegramBotRunner:
             mark_finished(result)
             send_telegram_message(result.summary_html())
         except Exception as exc:
-            error = html.escape(str(exc))
-            mark_error(triggered_by, str(exc))
-            send_telegram_message(f"<b>CWL Pipeline Error</b>\n\n{error}")
+            error = safe_error(exc)
+            mark_error(triggered_by, error)
+            send_telegram_message(f"<b>CWL Pipeline Error</b>\n\n{html.escape(error)}")
         finally:
             self.pipeline_lock.release()
 
@@ -101,8 +102,7 @@ class TelegramBotRunner:
         failed = ", ".join(result.get("failed", [])) or "None"
         errors = "; ".join(result.get("errors", [])) or "None"
 
-        send_telegram_message(
-            f"<b>CWL Status</b>\n\n"
+        details = (
             f"State: {state}\n"
             f"Updated: {updated_at}\n"
             f"Generated: {generated}\n"
@@ -110,6 +110,7 @@ class TelegramBotRunner:
             f"Failed: {failed}\n"
             f"Errors: {errors}"
         )
+        send_telegram_message(f"<b>CWL Status</b>\n\n{html.escape(redact(details))}")
 
 
 def main():

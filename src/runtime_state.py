@@ -4,6 +4,17 @@ from datetime import datetime
 from typing import Optional
 
 from src.config import Config
+from src.redaction import redact
+
+
+def _clean_status(value):
+    if isinstance(value, str):
+        return redact(value)
+    if isinstance(value, list):
+        return [_clean_status(item) for item in value]
+    if isinstance(value, dict):
+        return {key: _clean_status(item) for key, item in value.items()}
+    return value
 
 
 def load_status(path: Optional[str] = None) -> dict:
@@ -16,7 +27,7 @@ def load_status(path: Optional[str] = None) -> dict:
         }
 
     with open(status_path, "r", encoding="utf-8") as fh:
-        return json.load(fh)
+        return _clean_status(json.load(fh))
 
 
 def save_status(status: dict, path: Optional[str] = None):
@@ -27,7 +38,7 @@ def save_status(status: dict, path: Optional[str] = None):
 
     status["updated_at"] = datetime.now().isoformat(timespec="seconds")
     with open(status_path, "w", encoding="utf-8") as fh:
-        json.dump(status, fh, indent=2, ensure_ascii=False)
+        json.dump(_clean_status(status), fh, indent=2, ensure_ascii=False)
 
 
 def mark_running(triggered_by: str):

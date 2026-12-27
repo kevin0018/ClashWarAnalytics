@@ -1,6 +1,7 @@
 import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+from html import escape
 from typing import List, Optional, Tuple
 from zoneinfo import ZoneInfo
 
@@ -8,6 +9,7 @@ from src.api.client import CoCClient
 from src.config import Config
 from src.history import save_event
 from src.logic.analyzer import WarAnalyzer
+from src.redaction import safe_error
 from src.report.sheets import GoogleSheetsReporter
 
 
@@ -86,12 +88,12 @@ class PipelineResult:
         status = "Success" if self.ok else "Finished with errors"
         return (
             f"<b>CWL Pipeline {status}</b>\n\n"
-            f"Triggered by: {self.triggered_by}\n"
-            f"Started: {self.started_at}\n"
-            f"Finished: {self.finished_at}\n"
-            f"Generated: {generated}\n"
-            f"Skipped: {skipped}\n"
-            f"Failed: {failed}"
+            f"Triggered by: {escape(self.triggered_by)}\n"
+            f"Started: {escape(self.started_at)}\n"
+            f"Finished: {escape(self.finished_at)}\n"
+            f"Generated: {escape(generated)}\n"
+            f"Skipped: {escape(skipped)}\n"
+            f"Failed: {escape(failed)}"
         )
 
 
@@ -112,10 +114,11 @@ def run_pipeline(triggered_by: str = "cli", client: Optional[CoCClient] = None, 
             clan_result = process_clan(client, reporter, clan_tag)
             result.clans.append(clan_result)
         except Exception as exc:
-            message = f"{clan_tag}: {exc}"
+            reason = safe_error(exc)
+            message = f"{clan_tag}: {reason}"
             print(f"[ERROR] {message}")
             result.errors.append(message)
-            result.clans.append(ClanRunResult(clan_tag=clan_tag, clan_name=clan_tag, status="error", reason=str(exc)))
+            result.clans.append(ClanRunResult(clan_tag=clan_tag, clan_name=clan_tag, status="error", reason=reason))
 
     result.finished_at = now_local_string()
     print("[DONE] Pipeline finished.")
