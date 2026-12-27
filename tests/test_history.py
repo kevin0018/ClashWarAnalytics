@@ -85,14 +85,20 @@ class HistoryTests(unittest.TestCase):
         self.assertEqual([w["event"] for w in first["wars"]], ["2026-06-03", "2026-06-20"])
         self.assertEqual(second["wars"][0]["players"]["#P3"]["stars"], 2)
 
-    def test_incomplete_or_duplicate_rounds_are_skipped(self):
+    def test_partial_league_updates_dashboard_but_skips_sheets(self):
         self.group["rounds"].append({"warTags": ["#W1"]})
         self.assertTrue(run_pipeline().skipped)
         self.group["rounds"].pop()
         self.client.get_league_war.return_value["state"] = "inWar"
         self.assertTrue(run_pipeline().skipped)
-        self.assertFalse(self.path.exists())
+        wars = read_history(self.path)[0]["wars"]
+        self.assertEqual(len(wars), 1)
+        self.assertEqual(wars[0]["state"], "inWar")
         self.reporter.generate.assert_not_called()
+        self.client.get_league_war.return_value["state"] = "warEnded"
+        self.assertTrue(run_pipeline().generated)
+        self.assertEqual([w["state"] for w in read_history(self.path)[0]["wars"]], ["warEnded"])
+        self.reporter.generate.assert_called_once()
 
     def test_storage_errors_and_opt_out_preserve_sheets(self):
         for path in ("", str(self.path.parent)):

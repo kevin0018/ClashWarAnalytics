@@ -139,17 +139,25 @@ def process_clan(client: CoCClient, reporter: GoogleSheetsReporter, clan_tag: st
     analyzer = WarAnalyzer(member_list)
     processed_wars, incomplete_wars, missing_rounds = process_league_rounds(client, analyzer, league_group, clan_tag)
 
-    if processed_wars and not incomplete_wars and not missing_rounds:
-        report_label = build_report_label(league_group, processed_wars)
+    complete = bool(processed_wars) and not incomplete_wars and not missing_rounds
+    # A missing earlier round would change the event date and round numbers.
+    started = []
+    for war in processed_wars:
+        if war.get("state") not in ("warEnded", "inWar"):
+            break
+        started.append(war)
+    if complete or (started and (not missing_rounds or min(missing_rounds) > len(started))):
+        report_label = build_report_label(league_group, started)
         if Config.HISTORY_DB:
             try:
                 save_event(
                     Config.HISTORY_DB, clan_tag, clan_name, member_list,
-                    league_group.get("season"), report_label, processed_wars,
+                    league_group.get("season"), report_label, started,
                 )
             except Exception as exc:
                 # The local archive must never prevent the existing Sheets export.
                 print(f"[WARN] CWL history could not be saved ({type(exc).__name__}).")
+    if complete:
         print(f"[INFO] CWL completed for {clan_name}. Updating Sheets tab ({report_label})...")
         sorted_stats = analyzer.get_sorted_stats(sort_by="net_balance")
         sheet_name = reporter.generate(sorted_stats, clan_name, report_label)

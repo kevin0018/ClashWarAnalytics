@@ -77,3 +77,67 @@ class DashboardTests(unittest.TestCase):
         rows = self.client.get("/api/history?size=2").json()["players"]
         self.assertEqual([p["tag"] for p in rows], ["#3", "#1", "#2"])
         self.assertEqual([p["selected"] for p in rows], [True, True, False])
+
+    def test_full_precision_and_distinct_attack_defense_counts(self):
+        def event(offense, defense, active=False):
+            wars = []
+            for index, stars in enumerate(offense):
+                member = {"tag": "#1", "townhallLevel": 16, "attacks": []}
+                if stars is not None:
+                    member["attacks"].append({"stars": stars, "destructionPercentage": 100 if stars == 3 else 64})
+                incoming = []
+                if index < len(defense):
+                    incoming.append({"defenderTag": "#1", "stars": defense[index], "destructionPercentage": 82})
+                wars.append({"warTag": f"#W{index}", "state": "inWar" if active and index == 6 else "warEnded",
+                             "clan": {"tag": "#A", "members": [member]},
+                             "opponent": {"tag": "#B", "members": [{"attacks": incoming}]}})
+            save_event(self.path, "#A", "Alpha", [], "2026-06", "2026-06-03", wars)
+            return self.client.get("/api/history").json()
+
+        data = event([3, 3, 3, 3, 3, 3, 2], [2] * 7)
+        for row in (data["players"][0], data["totals"]):
+            self.assertEqual(row["avg_total"], 6 / 7)
+            self.assertEqual(row["net_balance"], 6)
+            self.assertEqual(row["destruction"], 664 / 7)
+            self.assertEqual(row["damage_received"], 82)
+            self.assertEqual(row["triples"], 6)
+        self.assertEqual(data["players"][0]["town_hall"], 16)
+
+        row = event([3, 2, 1, 0, 1, None, None], [2, 2, 1], True)["players"][0]
+        self.assertEqual((row["attacks"], row["defenses"]), (5, 3))
+        self.assertEqual([row[k] for k in ("triples", "doubles", "singles", "zeros")], [1, 1, 2, 1])
+        self.assertEqual(row["avg_total"], -4 / 15)
+        self.assertEqual(row["net_balance"], 2)
+        self.assertEqual((row["missed"], row["pending"]), (1, 1))
+        row = event([None] * 7, [3])["players"][0]
+        self.assertIsNone(row["avg_attack"])
+        self.assertIsNone(row["avg_total"])
+        self.assertEqual(row["net_balance"], -3)
+        self.assertEqual(row["pending"], 0)
+
+    def test_undefended_has_no_artificial_advantage(self):
+        snapshot(self.path, "2026-06-03", "#W1", {"#1": [3]})
+        snapshot(self.path, "2026-06-20", "#W2", {"#1": [2]})
+        data = self.client.get("/api/history?latest=true").json()
+        self.assertEqual(len(data["rounds"]), 1)
+        for row in (data["totals"], data["players"][0]):
+            self.assertEqual(row["stars"], 2)
+            for key in ("avg_total", "avg_defense", "damage_received", "net_balance"):
+                self.assertIsNone(row[key])
+
+    def test_clan_uses_weighted_averages_and_rounds_only_at_display(self):
+        wars = []
+        for i in range(3):
+            members = [{"tag": "#1", "attacks": [{"stars": 1 if i else 2, "destructionPercentage": 65}]}]
+            if i == 0:
+                members.append({"tag": "#2", "attacks": [{"stars": 3, "destructionPercentage": 100}]})
+            attacks = [{"defenderTag": "#1", "stars": 1 if i == 0 else 2, "destructionPercentage": 70}]
+            wars.append({"warTag": f"#W{i}", "state": "warEnded", "clan": {"tag": "#A", "members": members},
+                         "opponent": {"tag": "#B", "members": [{"attacks": attacks}]}})
+        save_event(self.path, "#A", "Alpha", [], "2026-06", "2026-06-03", wars)
+        data = self.client.get("/api/history").json()
+        player = next(p for p in data["players"] if p["tag"] == "#1")
+        self.assertEqual(player["avg_total"], -1 / 3)
+        self.assertEqual(player["net_balance"], -1)
+        self.assertEqual(data["totals"]["avg_attack"], 7 / 4)
+        self.assertEqual(data["totals"]["avg_total"], 1 / 12)

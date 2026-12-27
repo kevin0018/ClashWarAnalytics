@@ -39,7 +39,7 @@ def create_app(database, dist=DIST):
 
     @app.get("/api/history")
     def history(clan: Optional[str] = None, season: Optional[str] = None,
-                event: Optional[str] = None, size: int = Query(15, ge=1, le=30)):
+                event: Optional[str] = None, latest: bool = False, size: int = Query(15, ge=1, le=30)):
         try:
             clans = read_history(database) if Path(database).exists() else []
         except sqlite3.Error:
@@ -54,6 +54,8 @@ def create_app(database, dist=DIST):
         if season:
             wars = [w for w in wars if w["season"] == season]
         events = sorted({w["event"] for w in wars}, reverse=True)
+        if latest and events:
+            event = events[0]
         if event:
             wars = [w for w in wars if w["event"] == event]
         if not wars:

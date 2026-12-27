@@ -1,6 +1,7 @@
-"""Local snapshots of completed CWL events, independent of Sheets and credentials."""
+"""Local snapshots of CWL rounds, independent of Sheets and credentials."""
 
 import sqlite3
+from collections import Counter, defaultdict
 from contextlib import closing
 from pathlib import Path
 
@@ -15,7 +16,7 @@ CREATE TABLE IF NOT EXISTS roster (
 CREATE TABLE IF NOT EXISTS wars (
     clan_tag TEXT NOT NULL, war_tag TEXT NOT NULL, clan_name TEXT NOT NULL,
     season TEXT NOT NULL, event TEXT NOT NULL, round_number INTEGER NOT NULL,
-    opponent TEXT NOT NULL,
+    opponent TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'warEnded',
     PRIMARY KEY (clan_tag, war_tag)
 );
 CREATE TABLE IF NOT EXISTS performances (
@@ -25,17 +26,30 @@ CREATE TABLE IF NOT EXISTS performances (
     PRIMARY KEY (clan_tag, war_tag, player_tag),
     FOREIGN KEY (clan_tag, war_tag) REFERENCES wars ON DELETE CASCADE
 );
+CREATE TABLE IF NOT EXISTS round_details (
+    clan_tag TEXT NOT NULL, war_tag TEXT NOT NULL, player_tag TEXT NOT NULL,
+    town_hall INTEGER, triples INTEGER NOT NULL, doubles INTEGER NOT NULL,
+    singles INTEGER NOT NULL, zeros INTEGER NOT NULL,
+    defenses INTEGER NOT NULL, damage_received REAL,
+    PRIMARY KEY (clan_tag, war_tag, player_tag),
+    FOREIGN KEY (clan_tag, war_tag, player_tag) REFERENCES performances ON DELETE CASCADE
+);
 """
 
 
 def save_event(path, clan_tag, clan_name, roster, season, label, wars):
     """Replace each war atomically, including corrections and departed players."""
-    if not wars or any(war["state"] != "warEnded" for war in wars):
+    if not wars or any(war["state"] not in ("warEnded", "inWar") for war in wars):
         return
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     with closing(sqlite3.connect(path)) as db, db:
         db.execute("PRAGMA foreign_keys = ON")
         db.executescript(SCHEMA)
+        # Keep databases from the first dashboard version readable and upgradable.
+        db.execute("BEGIN IMMEDIATE")
+        if "state" not in {row[1] for row in db.execute("PRAGMA table_info(wars)")}:
+            db.execute("ALTER TABLE wars ADD COLUMN state TEXT NOT NULL DEFAULT 'warEnded'")
+        levels = {m["tag"]: m.get("townHallLevel") for m in roster}
         db.execute("DELETE FROM roster WHERE clan_tag = ?", (clan_tag,))
         db.executemany(
             "INSERT OR REPLACE INTO roster VALUES (?, ?, ?)",
@@ -49,24 +63,34 @@ def save_event(path, clan_tag, clan_name, roster, season, label, wars):
                 raise ValueError("Unrelated war")
             key = (clan_tag, war["warTag"])
             db.execute(
-                "INSERT OR REPLACE INTO wars VALUES (?, ?, ?, ?, ?, ?, ?)",
-                (*key, clan_name, season or label[:7], label, number, enemy.get("name") or enemy["tag"]),
+                "INSERT OR REPLACE INTO wars VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (*key, clan_name, season or label[:7], label, number, enemy.get("name") or enemy["tag"], war["state"]),
             )
-            conceded = {}
+            incoming = defaultdict(list)
             for attacker in enemy.get("members", []):
                 for attack in attacker.get("attacks", []):
-                    tag = attack["defenderTag"]
-                    conceded[tag] = conceded.get(tag, 0) + attack["stars"]
+                    incoming[attack["defenderTag"]].append(attack)
 
             for member in ours["members"]:
                 tag = member["tag"]
                 attacks = member.get("attacks", [])
+                defenses = incoming[tag]
+                stars = Counter(a["stars"] for a in attacks)
+                received = [a.get("destructionPercentage") for a in defenses]
                 db.execute(
                     "INSERT OR REPLACE INTO performances VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                     (
                         *key, tag, member.get("name") or tag, war.get("attacksPerMember") or 1,
                         len(attacks), sum(a["stars"] for a in attacks),
-                        sum(a["destructionPercentage"] for a in attacks), conceded.get(tag, 0),
+                        sum(a["destructionPercentage"] for a in attacks), sum(a["stars"] for a in defenses),
+                    ),
+                )
+                db.execute(
+                    "INSERT OR REPLACE INTO round_details VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    (
+                        *key, tag, member.get("townhallLevel") or member.get("townHallLevel") or levels.get(tag),
+                        stars[3], stars[2], stars[1], stars[0], len(defenses),
+                        sum(received) if None not in received else None,
                     ),
                 )
 
@@ -87,7 +111,10 @@ def read_history(path):
             clan["wars"].append(war)
             war["players"] = {}
             by_war[tag, war["war_tag"]] = war
-        for row in db.execute("SELECT * FROM performances"):
+        query = "SELECT * FROM performances"
+        if db.execute("SELECT 1 FROM sqlite_master WHERE name='round_details'").fetchone():
+            query += " LEFT JOIN round_details USING (clan_tag, war_tag, player_tag)"
+        for row in db.execute(query):
             war = by_war[row["clan_tag"], row["war_tag"]]
             war["players"][row["player_tag"]] = dict(row)
         for tag, player, name in db.execute("SELECT * FROM roster"):
