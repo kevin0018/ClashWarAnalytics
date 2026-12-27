@@ -1,7 +1,9 @@
+import html
 import sys
 
 from src.notifications import send_telegram_message
 from src.pipeline import run_pipeline
+from src.redaction import safe_error
 from src.runtime_state import mark_error, mark_finished, mark_running
 
 
@@ -15,9 +17,10 @@ def main():
         print(result.summary_text())
         return 0 if result.ok else 1
     except Exception as exc:
-        mark_error(triggered_by, str(exc))
-        send_telegram_message(f"<b>CWL Pipeline Error</b>\n\n{str(exc)}")
-        print(f"[ERROR] {exc}")
+        error = safe_error(exc)
+        mark_error(triggered_by, error)
+        send_telegram_message(f"<b>CWL Pipeline Error</b>\n\n{html.escape(error)}")
+        print(f"[ERROR] {error}")
         return 1
 
 

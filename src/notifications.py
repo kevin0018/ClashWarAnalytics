@@ -1,6 +1,7 @@
 import requests
 
 from src.config import Config
+from src.redaction import http_diagnostic, redact
 
 
 def send_telegram_message(message: str):
@@ -15,7 +16,7 @@ def send_telegram_message(message: str):
     url = f"https://api.telegram.org/bot{token}/sendMessage"
     payload = {
         "chat_id": chat_id,
-        "text": message,
+        "text": redact(message),
         "parse_mode": "HTML",
     }
 
@@ -24,6 +25,6 @@ def send_telegram_message(message: str):
         if response.status_code == 200:
             print("[INFO] Telegram notification sent.")
         else:
-            print(f"[ERROR] Failed to send to Telegram: {response.text}")
+            print(f"[ERROR] Failed to send to Telegram: HTTP {response.status_code}")
     except Exception as e:
-        print(f"[ERROR] Error connecting to Telegram: {e}")
+        print(f"[ERROR] Error connecting to Telegram: {http_diagnostic(e)}")
