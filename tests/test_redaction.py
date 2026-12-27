@@ -8,6 +8,8 @@ from unittest.mock import patch
 from urllib.parse import quote
 
 import requests
+from googleapiclient.errors import HttpError
+from httplib2 import Response
 
 os.environ.setdefault("COC_API_TOKEN", "test-coc")
 os.environ.setdefault("CLAN_TAGS", "#AAA")
@@ -78,6 +80,28 @@ class RedactionTests(unittest.TestCase):
         payload = post.call_args.kwargs["json"]
         self.assertEqual(payload["text"], "<b>OK</b> [REDACTED]")
         self.assertEqual(payload["parse_mode"], "HTML")
+
+    def test_encoded_token_and_previous_bot_path_are_removed_from_status(self):
+        encoded = quote(TOKEN, safe="").replace("%3A", "%3a")
+        previous = quote("/bot98765:previous-token/getUpdates", safe="")
+        self.path.write_text('{"last_result":{"errors":["' + encoded + '", "' + previous + '"]}}')
+        with patch("bot.send_telegram_message") as send:
+            TelegramBotRunner().handle_update({"message": {"chat": {"id": 123}, "text": "/status"}})
+        mark_running("cli")
+        for value in (send.call_args.args[0], self.path.read_text()):
+            self.assertNotIn("fictional-token", value)
+            self.assertNotIn("previous-token", value)
+            self.assertIn("[REDACTED]", value)
+
+    def test_sheets_http_error_keeps_only_error_type_and_status(self):
+        error = HttpError(Response({"status": "403"}), b'{"error":{"message":"private-body"}}',
+                          uri="https://sheets.googleapis.com/v4/spreadsheets/private-id")
+        with patch("src.pipeline.GoogleSheetsReporter", side_effect=error), patch("main.send_telegram_message") as send:
+            self.assertEqual(main.main(), 1)
+        for value in (self.logs.getvalue(), self.path.read_text(), send.call_args.args[0]):
+            self.assertNotIn("private-id", value)
+            self.assertNotIn("private-body", value)
+            self.assertIn("HttpError (HTTP 403)", value)
 
     def test_cli_and_bot_errors_are_safe(self):
         error = RuntimeError(f"{URL} {quote(TOKEN)} <failed> & retry")
