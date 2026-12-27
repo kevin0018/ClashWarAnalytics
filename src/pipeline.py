@@ -6,6 +6,7 @@ from zoneinfo import ZoneInfo
 
 from src.api.client import CoCClient
 from src.config import Config
+from src.history import save_event
 from src.logic.analyzer import WarAnalyzer
 from src.report.sheets import GoogleSheetsReporter
 
@@ -138,8 +139,25 @@ def process_clan(client: CoCClient, reporter: GoogleSheetsReporter, clan_tag: st
     analyzer = WarAnalyzer(member_list)
     processed_wars, incomplete_wars, missing_rounds = process_league_rounds(client, analyzer, league_group, clan_tag)
 
-    if processed_wars and not incomplete_wars and not missing_rounds:
-        report_label = build_report_label(league_group, processed_wars)
+    complete = bool(processed_wars) and not incomplete_wars and not missing_rounds
+    # A missing earlier round would change the event date and round numbers.
+    started = []
+    for war in processed_wars:
+        if war.get("state") not in ("warEnded", "inWar"):
+            break
+        started.append(war)
+    if complete or (started and (not missing_rounds or min(missing_rounds) > len(started))):
+        report_label = build_report_label(league_group, started)
+        if Config.HISTORY_DB:
+            try:
+                save_event(
+                    Config.HISTORY_DB, clan_tag, clan_name, member_list,
+                    league_group.get("season"), report_label, started,
+                )
+            except Exception as exc:
+                # The local archive must never prevent the existing Sheets export.
+                print(f"[WARN] CWL history could not be saved ({type(exc).__name__}).")
+    if complete:
         print(f"[INFO] CWL completed for {clan_name}. Updating Sheets tab ({report_label})...")
         sorted_stats = analyzer.get_sorted_stats(sort_by="net_balance")
         sheet_name = reporter.generate(sorted_stats, clan_name, report_label)
@@ -159,6 +177,7 @@ def process_clan(client: CoCClient, reporter: GoogleSheetsReporter, clan_tag: st
 def process_league_rounds(client: CoCClient, analyzer: WarAnalyzer, league_group: dict, clan_tag: str) -> Tuple[list, list, list]:
     rounds = league_group.get("rounds", [])
     processed_wars = []
+    seen_tags = set()
     incomplete_wars = []
     missing_rounds = []
 
@@ -169,7 +188,7 @@ def process_league_rounds(client: CoCClient, analyzer: WarAnalyzer, league_group
         found_our_war = False
 
         for war_tag in war_tags:
-            if war_tag == "#0":
+            if war_tag == "#0" or war_tag in seen_tags:
                 continue
 
             war_data = client.get_league_war(war_tag)
@@ -183,7 +202,8 @@ def process_league_rounds(client: CoCClient, analyzer: WarAnalyzer, league_group
                 state = war_data.get("state")
                 print(f"   > Round {index}: {state}")
                 analyzer.process_round(war_data, clan_tag)
-                processed_wars.append(war_data)
+                seen_tags.add(war_tag)
+                processed_wars.append(dict(war_data, warTag=war_tag))
 
                 if state != "warEnded":
                     incomplete_wars.append(f"R{index}: {state or 'unknown'}")

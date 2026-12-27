@@ -1,6 +1,8 @@
 import os
 from dotenv import load_dotenv
 
+from src.history import DEFAULT_DATABASE
+
 # Load environment variables from .env file
 load_dotenv()
 
@@ -15,6 +17,7 @@ class Config:
     REPORT_TIMEZONE = os.getenv("REPORT_TIMEZONE", "Europe/Madrid")
     TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
     TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
+    HISTORY_DB = os.getenv("CWL_HISTORY_DB", DEFAULT_DATABASE)
     RUNTIME_STATUS_FILE = os.getenv("RUNTIME_STATUS_FILE", "runtime/status.json")
     TELEGRAM_POLL_TIMEOUT = int(os.getenv("TELEGRAM_POLL_TIMEOUT", "45"))
 

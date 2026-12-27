@@ -1,0 +1,307 @@
+:root {
+  color-scheme: light;
+  --page: #f5f8f6;
+  --surface: #fff;
+  --ink: #0c3034;
+  --text: #224046;
+  --quiet: #506568;
+  --accent: #00685a;
+  --soft: #e6eeea;
+  --result: #edf6f1;
+  --sort: #c0e4d8;
+  --totals: #123f40;
+  --hover: #d8ede7;
+  --focus: #208478;
+  --line: #e3ebe9;
+  --gain: #006958;
+  --loss: #ad3024;
+  --wait: #954c00;
+  --primary: var(--ink);
+  --on-primary: white;
+  --triples: #00b78d;
+  --doubles: #7eabd6;
+  --singles: #ffb337;
+  --zeros: #ff795f;
+  --display: 'Space Grotesk Variable', sans-serif;
+  --numbers: 'IBM Plex Mono', monospace;
+  --row: clamp(32px, 3.55vh, 39px);
+  --gutter: clamp(20px, 2.8vw, 50px);
+  --inset: 16px;
+  background: var(--page);
+  color: var(--ink);
+  font: 475 14px/1.35 'Inter Variable', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.012em;
+}
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --page: #0d161a;
+  --surface: #131f24;
+  --ink: #f1f8f7;
+  --text: #dae6e8;
+  --quiet: #a4b9bf;
+  --accent: #7ce9cd;
+  --soft: #1d2e33;
+  --result: #132d2e;
+  --sort: #234943;
+  --totals: #1c504c;
+  --hover: #243a40;
+  --focus: #81ebd4;
+  --line: #27363c;
+  --gain: #6de6bd;
+  --loss: #ff9a8d;
+  --wait: #ffc573;
+  --primary: #a9e3d6;
+  --on-primary: #0d2627;
+  --triples: #008665;
+  --doubles: #396e9c;
+  --singles: #a46916;
+  --zeros: #b64c44;
+}
+* { box-sizing: border-box }
+body, p, h2, dl, dd { margin: 0 }
+button, select, input {
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  padding: 0;
+}
+button, select { cursor: pointer }
+button, .brand, .bar, .toolbar, .tools, .filters, .filters label, .map, .search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+button { justify-content: center; font-weight: 560; min-height: 36px }
+button:disabled, select:disabled { cursor: wait; opacity: .6 }
+button:focus-visible, .sheet-link:focus-visible, .filters :focus-visible, .search:focus-within {
+  outline: 2px solid var(--focus); outline-offset: -2px;
+}
+svg { flex: none; vertical-align: middle }
+main, .bar { width: min(100% - 2 * var(--gutter), 1680px); margin: auto }
+.bar { height: 48px; gap: 5px }
+.brand, .groups th, .identity, .filters, .tools { font-family: var(--display); font-weight: 700 }
+.brand { margin-right: auto; font-size: 19px; letter-spacing: -.06em }
+.brand i { font-style: inherit; font-weight: 500 }
+.brand svg { color: var(--accent) }
+.sheet-link {
+  display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 0 6px;
+  color: var(--accent); font-size: 13px; font-weight: 610; text-decoration: none; white-space: nowrap;
+}
+.sheet-link svg { width: 15px; height: 15px }
+.sheet-link:hover { text-decoration: underline; text-underline-offset: 3px }
+.bar > button { width: 34px; color: var(--text) }
+.bar button:hover, .tools button:hover, .filters button:hover { background-color: var(--hover); color: var(--ink) }
+#info {
+  position: fixed; inset: 49px max(var(--gutter), (100% - 1680px) / 2) auto auto;
+  margin: 0; width: min(375px, 100% - 2 * var(--gutter)); padding: 21px;
+  max-height: calc(100dvh - 60px); overflow: auto;
+  line-height: 1.5; background: var(--surface); color: var(--text);
+  border: 0; border-radius: 10px; box-shadow: 0 8px 40px #0f123331;
+}
+#info h2 { font-size: 18px; letter-spacing: -.03em }
+#info b, #info h2 { color: var(--ink) }
+#info p { margin-top: 12px }
+main { padding-bottom: 24px }
+main > p { padding: 24px; color: var(--text) }
+.toolbar { padding: 14px 0 12px; gap: 10px }
+.emblem { width: 37px; height: auto; color: var(--accent) }
+.context { min-width: 0; display: flex; align-items: center; gap: 18px }
+.tools { margin-left: auto; white-space: nowrap; gap: 7px }
+.tools button { padding: 0 9px; color: var(--text); gap: 5px }
+.tools b { font-weight: 730; font-size: 15px; color: var(--ink) }
+.tools svg { margin-right: 2px }
+.pending svg, .waiting { color: var(--wait) }
+.missed svg, .lost { color: var(--loss) }
+.tools .filter-toggle { color: var(--on-primary); padding: 0 16px; background: var(--primary); gap: 7px }
+.filters { margin-bottom: 16px; flex-wrap: wrap; font-size: 13px }
+.filters :is(input, select, button), .search { padding: 0 12px; background: var(--soft); min-height: 38px }
+input::placeholder { color: var(--quiet); opacity: 1 }
+.filters input { width: 225px; min-width: 0 }
+.search { border-radius: 6px; color: var(--quiet); background: var(--surface); font: 480 13px 'Inter Variable', sans-serif }
+.search input { width: 145px; color: var(--ink); outline: none }
+.tools .filter-toggle:is(:hover, [aria-expanded=true]), .filters [aria-pressed=true] {
+  background: var(--accent); color: var(--on-primary);
+}
+.tools [aria-pressed=true] { color: var(--ink); background: var(--hover) }
+
+/* Keep columns aligned when a filter changes the roster. */
+table { width: 100%; border-spacing: 0; table-layout: fixed; text-align: center; background: var(--surface); font: 500 13.5px/1.35 var(--numbers) }
+col.player-name { width: 14% }
+col.th { width: 4% }
+col.attacks { width: 7% }
+col.breakdown { width: 4.5% }
+col.stars, col.defenses { width: 6% }
+col.conceded { width: 7.5% }
+col.avg_attack, col.avg_defense { width: 5.25% }
+col.avg_total { width: 7.5% }
+col.net_balance { width: 8.5% }
+th, td { padding: 0; white-space: nowrap }
+thead { position: sticky; top: 0; z-index: 1 }
+thead th { background: var(--soft); color: var(--text) }
+.groups th {
+  font-size: 13px; letter-spacing: .02em; background: var(--page); height: 38px;
+  text-align: left; padding-left: var(--inset);
+}
+.groups svg { color: var(--accent) }
+.groups .cup { padding-left: 10px }
+.labels { font-family: 'Inter Variable', sans-serif }
+.groups svg, .totals svg { width: 16px; height: 16px; margin: -2px 7px 0 0 }
+.totals th { font: 700 15px/1 var(--display); padding-left: var(--inset); text-align: left }
+.short-label { display: none }
+.labels button { width: 100%; border-radius: 0; min-height: 32px; font-size: 11.5px; font-weight: 620; gap: 3px }
+.labels button:hover { color: var(--accent); background: var(--hover) }
+.labels button svg { width: 13px; height: 13px }
+.labels [aria-sort] button { color: var(--accent); background: var(--sort); font-weight: 720 }
+.labels [aria-sort=ascending] .arrow { transform: rotate(180deg) }
+.labels th:first-child button, .player button { justify-content: start; padding-left: var(--inset); gap: 0; text-align: left }
+.totals > * { background: var(--totals); color: white; height: 37px }
+.totals .positive { color: #90f3c9 }
+.totals .negative { color: #ffbaaa }
+.totals .attacks { white-space: normal }
+.totals button { width: 100%; justify-content: space-between; font-weight: inherit }
+.totals button svg { margin-right: 4px }
+.player { cursor: pointer; color: var(--text); -webkit-tap-highlight-color: transparent }
+.player, .player button { scroll-margin-top: 115px }
+.player > * { height: var(--row); border-bottom: 1px solid var(--line) }
+.player button { width: 100%; min-height: calc(var(--row) - 1px); border-radius: 0; color: var(--ink); font-size: 15px; font-weight: 500 }
+.rank { flex: none; width: 31px; color: var(--quiet); font-size: 11.5px; letter-spacing: -.02em; font-weight: 500 }
+.identity { min-width: 0; white-space: normal; overflow-wrap: anywhere; padding-block: 4px }
+.identity small { font-size: 11px; margin-left: 6px; color: var(--text); font-weight: 480 }
+.player button svg { margin: 0 6px 0 auto; width: 14px; color: var(--quiet) }
+.player button[aria-expanded=true] svg, .totals button[aria-expanded=true] svg { transform: rotate(180deg) }
+.player .th, .player .dim { color: var(--quiet); font-size: 12.5px }
+.player .net_balance, .player .avg_total { background: var(--result) }
+.player .net_balance { font: 700 16px/1 var(--display) }
+.player .avg_total { font-size: 13px }
+.player .stars, .player .conceded { color: var(--ink); font: 700 15px/1 var(--display) }
+.player .used { position: relative }
+.player .used svg { width: 14px; position: absolute; left: calc(100% + 3px); top: 50%; transform: translateY(-50%) }
+.player :is(.waiting, .lost) { font-weight: 670 }
+tbody .player:is(:hover, .open, :focus-within) > * { background: var(--hover) }
+.player:hover button svg, .player.open button svg { color: var(--accent) }
+@media (min-width: 760px) {
+  .player button[aria-expanded=true] svg { transform: rotate(-90deg) }
+}
+.positive { color: var(--gain) }
+.negative { color: var(--loss) }
+
+/* Optional, table-wide round maps and extra clan totals. */
+.detail { font-family: 'Inter Variable', sans-serif }
+.detail td { white-space: normal; text-align: left; padding: 15px var(--inset); background: var(--soft); font-size: 13px }
+.map { flex-wrap: wrap; gap: 7px 12px; color: var(--text); font-size: 12px }
+.map > span { display: inline-block; width: 76px; text-align: center }
+.map small { display: block; margin-bottom: 3px }
+.map b { display: inline-block; width: 46px; text-align: center; padding: 4px 0; margin-left: 4px; background: var(--surface); border-radius: 4px; font-weight: 650 }
+.map .s3 { background: var(--accent); color: var(--on-primary) }
+.map .s2 { background: var(--hover); color: var(--accent) }
+.map .s1 { background: var(--line) }
+.map .s0 { color: var(--loss) }
+dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(138px, 1fr)); gap: 12px }
+dt { color: var(--text); font-size: 12px }
+dd { font-weight: 630; margin-top: 2px }
+
+.frequency { display: grid; position: relative; place-items: center; height: var(--row); color: var(--ink) }
+.dim .frequency { color: inherit }
+.frequency svg { position: absolute; inset: 0; width: 100%; height: 100% }
+.frequency b { position: relative; font-weight: 500 }
+dd .frequency { display: inline-grid; min-width: 56px; height: 24px; font-family: var(--numbers) }
+.triples .frequency svg { color: var(--triples) }
+.doubles .frequency svg { color: var(--doubles) }
+.singles .frequency svg { color: var(--singles) }
+.zeros .frequency svg { color: var(--zeros) }
+.player :is(.triples,.doubles,.singles,.zeros) { border-bottom-color: var(--surface) }
+
+@media (max-width: 1200px) {
+  :root { --gutter: 19px; --inset: 11px }
+  table { font-size: 13px }
+  .labels button { font-size: 11px; gap: 2px }
+  .labels button svg { width: 11px; height: 11px }
+  .rank { width: 23px; font-size: 11px }
+  .tools { gap: 4px }
+  .context { gap: 12px }
+  .search input { width: 120px }
+}
+@media (max-width: 1199px) {
+  .full-label { display: none }
+  .short-label { display: inline }
+  .labels :is(.triples,.doubles,.singles,.zeros)[aria-sort] svg:not(.arrow) { display: none }
+}
+@media (max-width: 1079px) {
+  .context { flex-direction: column; align-items: start; gap: 4px }
+  .toolbar { gap: 10px }
+  .tools button { padding: 0 6px }
+  .identity small { margin-left: 0; display: block }
+}
+@media (min-width: 760px) and (max-width: 1079px) {
+  col.player-name { width: 18% }
+  col.th { width: 5.5% }
+  col.attacks { width: 10% }
+  col.stars, col.defenses { width: 7% }
+  col.conceded { width: 8% }
+  col.avg_attack, col.avg_defense { width: 6.5% }
+  col.avg_total { width: 9% }
+  col.net_balance { width: 10% }
+  .labels [aria-sort] button { flex-wrap: wrap; align-content: center }
+  .player > * { height: 40px }
+  .emblem { width: 45px }
+}
+@media (max-width: 759px) {
+  :root { --gutter: 15px; --row: 49px; --inset: 12px }
+  .bar { gap: 2px }
+  .brand { font-size: 16px }
+  .brand svg { width: 24px; height: 24px }
+  .bar > button { width: 32px }
+  main { width: 100% }
+  .toolbar, .filters { padding-inline: var(--gutter); gap: 8px }
+  .toolbar { display: grid; grid-template-columns: auto 1fr; padding-block: 9px 10px; column-gap: 11px }
+  .context { gap: 5px }
+  .tools { grid-column: 1 / -1; margin: 0; gap: 13px; font-size: 12px }
+  .tools b { font-size: 13px }
+  .tools button { padding: 0; gap: 4px }
+  .tools button[aria-pressed=true] { padding-inline: 4px; margin-inline: -4px }
+  .tools svg { width: 15px; margin: 0 }
+  .tools .filter-toggle { margin-left: auto; padding-inline: 11px; gap: 5px }
+  .filters { margin-bottom: 12px }
+  .filters > * { flex: 1 1 140px }
+  .filters :is(input, select, button) { padding-inline: 6px; font-size: 12px }
+  col.player-name { width: 34% }
+  .labels button { min-height: 39px; padding: 0 }
+  .labels [aria-sort] button { gap: 1px }
+  .rank { width: 20px }
+  .totals button { min-height: 42px }
+  .player button svg { margin-right: 0; width: 13px }
+  .identity small { margin-top: 2px; color: var(--quiet); font-size: 10.5px }
+  .player .used { display: inline-flex; align-items: center; gap: 3px }
+  .player .used svg { position: static; transform: none; width: 12px }
+  .detail td { padding-inline: var(--gutter) }
+  .map.single { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px }
+  .map.single > span { width: auto; font-size: 11px }
+  col.net_balance { width: 17% }
+  col.attacks { width: 19% }
+  col.stars, col.conceded { width: 15% }
+  .map.single b { display: block; width: 100%; margin: 4px 0 0 }
+}
+@media (max-width: 570px) {
+  .brand span { display: none }
+  .sheet-link { padding-inline: 3px; gap: 3px; font-size: 12px }
+}
+@media (max-width: 369px) {
+  :root { --gutter: 10px; --inset: 8px }
+  .tools { gap: 7px; flex-wrap: wrap; font-size: 11px }
+  .tools .filter-toggle { padding-inline: 6px }
+  .rank { display: none }
+  .labels button { font-size: 10.5px }
+  col.player-name { width: 32% }
+  col.attacks { width: 20% }
+  col.stars, col.conceded { width: 15% }
+  col.net_balance { width: 18% }
+}
+@media (pointer: coarse) {
+  .player button { min-height: 44px }
+  .filters input, .filters select { font-size: 16px }
+  .filters select { flex-basis: auto }
+}
